@@ -330,7 +330,7 @@ router.post('/google/token', asyncHandler(async (req: Request, res: Response) =>
   const userRes = await query(
     `SELECT u.id, u.email, u.name, u.role, u.department_id, d.name AS department_name,
             u.institution_id, i.name AS institution_name,
-            COALESCE(im.status, CASE WHEN u.is_verified THEN 'approved' ELSE 'none' END) AS membership_status,
+            COALESCE(im.status, 'none') AS membership_status,
             u.avatar_url, u.is_verified, u.is_active, u.onboarding_completed, u.reliability_score
      FROM users u
      LEFT JOIN departments d ON d.id = u.department_id
@@ -582,7 +582,7 @@ router.get('/me', authenticate, asyncHandler(async (req: AuthRequest, res: Respo
   const result = await query(
     `SELECT u.id, u.email, u.name, u.role, u.department_id, d.name AS department_name,
             u.institution_id, i.name AS institution_name,
-            COALESCE(im.status, CASE WHEN u.is_verified THEN 'approved' ELSE 'none' END) AS membership_status,
+            COALESCE(im.status, 'none') AS membership_status,
             im.requested_role,
             u.avatar_url, u.bio, u.contact_number, u.building, u.room_number,
             u.reliability_score, u.total_loans, u.successful_returns,

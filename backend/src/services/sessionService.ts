@@ -150,7 +150,7 @@ export async function resolveSessionUser(rawToken: string): Promise<Authenticate
     department_name: row.department_name,
     institution_id: row.institution_id,
     institution_name: row.institution_name,
-    membership_status: row.membership_status || (row.is_verified ? 'approved' : 'none'),
+    membership_status: row.membership_status || 'none',
     avatar_url: row.avatar_url,
     is_verified: row.is_verified,
     is_active: row.is_active,

@@ -1,8 +1,9 @@
 import request from 'supertest';
 import app from '../../src/index';
-import { query, closePool, checkDatabaseReadiness } from '../../src/config/database';
+import { query, closePool, checkDatabaseReadiness, withTransaction } from '../../src/config/database';
 import { setTestGoogleVerifier } from '../../src/services/googleAuthService';
 import { createError } from '../../src/middleware/errorHandler';
+import { promoteBootstrapAdmin } from '../../src/scripts/bootstrapAdmin';
 
 function extractCookie(setCookieHeaders: string[] | undefined, name: string): string | null {
   if (!setCookieHeaders) return null;
@@ -18,12 +19,15 @@ describe('ReUseX Backend Integration Suite', () => {
   let dbAvailable = false;
   const createdUserIds: string[] = [];
   const createdResourceIds: string[] = [];
+  const createdInstitutionIds: string[] = [];
   let institutionId = '';
 
   const ownerSub = `test-sub-owner-${Date.now()}`;
   const borrowerSub = `test-sub-borrower-${Date.now()}`;
   const ownerEmail = `test-owner-${Date.now()}@campusloop.edu`;
   const borrowerEmail = `test-borrower-${Date.now()}@campusloop.edu`;
+  const bootstrapAdminSub = `test-sub-bootstrap-admin-${Date.now()}`;
+  const bootstrapAdminEmail = `test-bootstrap-admin-${Date.now()}@campusloop.invalid`;
 
   let ownerAgent: ReturnType<typeof request.agent>;
   let ownerCsrf = '';
@@ -44,6 +48,15 @@ describe('ReUseX Backend Integration Suite', () => {
       if (credential === 'borrower-token') {
         return { sub: borrowerSub, email: borrowerEmail, emailVerified: true, name: 'Test Borrower', picture: null };
       }
+      if (credential === 'bootstrap-admin-token') {
+        return {
+          sub: bootstrapAdminSub,
+          email: bootstrapAdminEmail,
+          emailVerified: true,
+          name: 'Pending Bootstrap Admin',
+          picture: null,
+        };
+      }
       throw createError('Invalid Google credential', 401, 'INVALID_GOOGLE_TOKEN');
     });
 
@@ -60,6 +73,9 @@ describe('ReUseX Backend Integration Suite', () => {
       }
       if (createdUserIds.length > 0) {
         await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
+      }
+      if (createdInstitutionIds.length > 0) {
+        await query('DELETE FROM institutions WHERE id = ANY($1::uuid[])', [createdInstitutionIds]).catch(() => {});
       }
     }
     await closePool();
@@ -150,6 +166,71 @@ describe('ReUseX Backend Integration Suite', () => {
     expect(secondLogin.status).toBe(200);
     expect(secondLogin.body.user.id).toBe(firstId);
     borrowerCsrf = extractCookie(secondLogin.headers['set-cookie'] as unknown as string[] | undefined, 'reusex_csrf') || borrowerCsrf;
+  });
+
+  test('Bootstrap promotes an existing pending Google user and aligns institution membership', async () => {
+    if (!dbAvailable || !institutionId) return;
+
+    const targetInstitution = await query<{ id: string }>(
+      `INSERT INTO institutions (name, slug, allowed_domains, require_domain_match, is_active)
+       VALUES ($1, $2, ARRAY[]::text[], false, true)
+       RETURNING id`,
+      [`Bootstrap Test ${Date.now()}`, `bootstrap-test-${Date.now()}`]
+    );
+    const targetInstitutionId = targetInstitution.rows[0].id;
+    createdInstitutionIds.push(targetInstitutionId);
+
+    const agent = request.agent(app);
+    const initialLogin = await agent
+      .post('/api/auth/google/token')
+      .send({ credential: 'bootstrap-admin-token' });
+    expect(initialLogin.status).toBe(200);
+    expect(initialLogin.body.user.role).toBe('student');
+    const userId = initialLogin.body.user.id as string;
+    createdUserIds.push(userId);
+
+    await withTransaction(async (client) => {
+      await client.query(
+        `UPDATE users
+         SET institution_id = $1, is_verified = false, onboarding_completed = true
+         WHERE id = $2`,
+        [institutionId, userId]
+      );
+      await client.query(
+        `INSERT INTO institution_memberships
+           (user_id, institution_id, status, verification_method, institutional_email, requested_role)
+         VALUES ($1, $2, 'pending', 'manual_approval', $3, 'student')`,
+        [userId, institutionId, bootstrapAdminEmail]
+      );
+    });
+
+    await withTransaction(async (client) => {
+      const promotedId = await promoteBootstrapAdmin(
+        client,
+        bootstrapAdminEmail,
+        targetInstitutionId,
+        'bootstrap-test'
+      );
+      expect(promotedId).toBe(userId);
+    });
+
+    const relogin = await agent
+      .post('/api/auth/google/token')
+      .send({ credential: 'bootstrap-admin-token' });
+    expect(relogin.status).toBe(200);
+    expect(relogin.body.user.role).toBe('campus_admin');
+    expect(relogin.body.user.institution_id).toBe(targetInstitutionId);
+    expect(relogin.body.user.membership_status).toBe('approved');
+    expect(relogin.body.user.is_verified).toBe(true);
+
+    const restored = await agent.get('/api/auth/me');
+    expect(restored.status).toBe(200);
+    expect(restored.body.user.role).toBe('campus_admin');
+    expect(restored.body.user.institution_id).toBe(targetInstitutionId);
+    expect(restored.body.user.membership_status).toBe('approved');
+
+    const adminAccess = await agent.get('/api/admin/users');
+    expect(adminAccess.status).toBe(200);
   });
 
   test('Non-admin user cannot access admin endpoints (403)', async () => {

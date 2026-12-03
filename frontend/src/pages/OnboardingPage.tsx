@@ -29,6 +29,7 @@ export default function OnboardingPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
 
   const [name, setName] = useState(user?.name || '');
   const [institutionId, setInstitutionId] = useState(user?.institution_id || '');
@@ -93,6 +94,24 @@ export default function OnboardingPage() {
     navigate('/login', { replace: true });
   };
 
+  const handleCheckApprovalStatus = async () => {
+    setCheckingStatus(true);
+    try {
+      const res = await authApi.me();
+      const refreshedUser = res.data.user;
+      setUser(refreshedUser);
+      if (refreshedUser.membership_status === 'approved' && refreshedUser.onboarding_completed) {
+        navigate(refreshedUser.role === 'campus_admin' ? '/app/admin' : '/app', { replace: true });
+        return;
+      }
+      toast('Your membership is still awaiting approval.');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Could not refresh your membership status'));
+    } finally {
+      setCheckingStatus(false);
+    }
+  };
+
   if (user?.onboarding_completed && user?.membership_status === 'pending') {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
@@ -118,10 +137,11 @@ export default function OnboardingPage() {
           <div className="flex items-center justify-between">
             <button
               type="button"
-              onClick={() => window.location.reload()}
-              className="px-4 py-2.5 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-light transition-colors"
+              onClick={handleCheckApprovalStatus}
+              disabled={checkingStatus}
+              className="px-4 py-2.5 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-light transition-colors disabled:opacity-60"
             >
-              Check Approval Status
+              {checkingStatus ? 'Checking...' : 'Check Approval Status'}
             </button>
             <button
               type="button"

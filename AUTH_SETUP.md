@@ -46,3 +46,5 @@ ReUseX does **not** ship with a hardcoded demo admin password. To promote your f
 cd backend
 INITIAL_ADMIN_EMAIL=you@university.edu npm run db:bootstrap-admin
 ```
+
+For an existing account, the bootstrap updates its institution assignment and creates or approves the matching institutional membership. After running it, sign in again or use **Check Approval Status** to refresh the current authorization state. This fix requires no database migration.

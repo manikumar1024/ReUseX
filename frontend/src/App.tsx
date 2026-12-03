@@ -70,6 +70,14 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function AppIndexRedirect() {
+  const { user } = useAuthStore();
+  if (user?.role === 'campus_admin' && user.membership_status === 'approved' && user.institution_id) {
+    return <Navigate to="/app/admin" replace />;
+  }
+  return <DashboardPage />;
+}
+
 function SessionHydrator() {
   const { setUser, clearAuth } = useAuthStore();
 
@@ -120,7 +128,7 @@ export default function App() {
                   </VerifiedMemberRoute>
                 }
               >
-                <Route index element={<DashboardPage />} />
+                <Route index element={<AppIndexRedirect />} />
                 <Route path="search" element={<SearchPage />} />
                 <Route path="resources/:id" element={<ResourceDetailPage />} />
                 <Route path="resources/:id/edit" element={<ShareResourcePage />} />

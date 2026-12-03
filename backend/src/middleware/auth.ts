@@ -125,6 +125,16 @@ export const authorize = (...roles: string[]) => {
       res.status(403).json({ error: 'Insufficient permissions', code: 'INSUFFICIENT_PERMISSIONS' });
       return;
     }
+    if (
+      ['campus_admin', 'department_admin', 'faculty', 'lab_manager'].includes(req.user.role) &&
+      (req.user.membership_status !== 'approved' || !req.user.institution_id)
+    ) {
+      res.status(403).json({
+        error: 'Approved institutional membership is required for staff access.',
+        code: 'CAMPUS_MEMBERSHIP_REQUIRED',
+      });
+      return;
+    }
     next();
   };
 };
