@@ -1,9 +1,11 @@
 import pool, { query } from '../src/config/database';
-import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
 
 async function seed() {
-  console.log('🌱 Seeding CampusLoop database...');
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Refusing to run development seed script in production.');
+  }
+  console.log('Seeding ReUseX development database...');
 
   // Departments
   const departments = [
@@ -43,12 +45,11 @@ async function seed() {
     categoryIds[cat.slug] = res.rows[0].id;
   }
 
-  // Users
-  const passwordHash = await bcrypt.hash('Demo@1234', 12);
+  // Sample non-privileged development users (no hardcoded passwords or demo admin accounts)
+  const passwordHash: string | null = null;
 
   const users = [
-    { id: uuidv4(), email: 'admin@campusloop.edu', name: 'Campus Admin', role: 'campus_admin', dept: 'SA' },
-    { id: uuidv4(), email: 'ece.admin@campusloop.edu', name: 'Dr. Priya Sharma', role: 'department_admin', dept: 'ECE' },
+    { id: uuidv4(), email: 'ece.faculty@campusloop.edu', name: 'Dr. Priya Sharma', role: 'faculty', dept: 'ECE' },
     { id: uuidv4(), email: 'lab.manager@campusloop.edu', name: 'Raj Kumar', role: 'lab_manager', dept: 'ECE' },
     { id: uuidv4(), email: 'faculty.cs@campusloop.edu', name: 'Prof. Ananya Krishnan', role: 'faculty', dept: 'CSE' },
     { id: uuidv4(), email: 'faculty.mech@campusloop.edu', name: 'Dr. Vikram Nair', role: 'faculty', dept: 'MECH' },

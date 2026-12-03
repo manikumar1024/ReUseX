@@ -15,7 +15,7 @@
     "axios": "^1.20.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
-    "framer-motion": "^13.2.0",
+    "jsqr": "^1.4.0",
     "lucide-react": "^1.42.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.8",

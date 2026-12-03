@@ -98,7 +98,7 @@ export default function LandingPage() {
             ) : (
               <>
                 <Link to="/login" className="btn-ghost text-[13.5px]">Sign in</Link>
-                <Link to="/register" className="btn-primary text-[13.5px]">
+                <Link to="/login" className="btn-primary text-[13.5px]">
                   Get started <ArrowRight size={14} />
                 </Link>
               </>
@@ -128,7 +128,7 @@ export default function LandingPage() {
 
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
-              to={isAuthenticated ? '/app/search' : '/register'}
+              to={isAuthenticated ? '/app/search' : '/login'}
               className="btn-primary btn-lg gap-2"
             >
               Explore resources <ArrowRight size={16} />
@@ -267,10 +267,9 @@ export default function LandingPage() {
               and contribute to a smarter, more sustainable campus.
             </p>
             <div className="flex gap-3">
-              <Link to="/register" className="btn-primary btn-lg">
-                Join ReUseX <ArrowRight size={16} />
+              <Link to="/login" className="btn-primary btn-lg">
+                Continue with Google <ArrowRight size={16} />
               </Link>
-              <Link to="/login" className="btn-outline btn-lg">Sign in</Link>
             </div>
           </div>
         </div>
@@ -286,7 +285,11 @@ export default function LandingPage() {
             <span className="text-sm font-medium text-ink">ReUseX</span>
             <span className="text-ink-subtle text-sm">— A smarter campus resource network.</span>
           </div>
-          <div className="text-ink-subtle text-xs">Impact figures are estimates only.</div>
+          <div className="flex items-center gap-4 text-ink-subtle text-xs">
+            <Link to="/privacy" className="hover:text-ink">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-ink">Terms &amp; Guidelines</Link>
+            <span>Impact figures are category-based estimates.</span>
+          </div>
         </div>
       </footer>
     </div>

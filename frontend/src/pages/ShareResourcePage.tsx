@@ -46,10 +46,8 @@ export default function ShareResourcePage() {
 
   const classifyMut = useMutation({
     mutationFn: async () => {
-      const formData = new FormData();
-      if (description) formData.append('text', description);
-      if (imageFile) formData.append('image', imageFile);
-      return aiApi.classifyResource(formData).then((r) => r.data);
+      const textInput = (description || form.title || '').trim();
+      return aiApi.classifyResource(textInput).then((r) => r.data);
     },
     onSuccess: (data) => {
       const cls = data.classification || {};

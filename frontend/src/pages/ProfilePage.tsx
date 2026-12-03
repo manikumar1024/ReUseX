@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { authApi, resourceApi, loanApi } from '../api';
 import { useAuthStore } from '../store';
@@ -60,18 +60,6 @@ export default function ProfilePage() {
     }
   });
 
-  useEffect(() => {
-    if (data) {
-      setFormData({
-        name: data.name || '',
-        bio: data.bio || '',
-        contact_number: data.contact_number || '',
-        building: data.building || '',
-        room_number: data.room_number || ''
-      });
-    }
-  }, [data]);
-
   const updateMut = useMutation({
     mutationFn: (updates: Record<string, unknown>) => authApi.updateMe(updates),
     onSuccess: (res) => {
@@ -85,8 +73,9 @@ export default function ProfilePage() {
       refetch();
       toast.success('Profile updated successfully');
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.error || 'Failed to update profile');
+    onError: (err: unknown) => {
+      const msg = (err as { response?: { data?: { error?: { message?: string } | string } } })?.response?.data?.error;
+      toast.error(typeof msg === 'string' ? msg : msg?.message || 'Failed to update profile');
     }
   });
 
@@ -100,7 +89,7 @@ export default function ProfilePage() {
   };
 
   const profile = data || authUser;
-  const reliability = Number(data?.reliability_score ?? 100);
+  const reliability = Number(data?.reliability_score ?? 5);
 
   return (
     <div className="p-6 max-w-5xl mx-auto animate-fade-in space-y-6">
@@ -135,7 +124,18 @@ export default function ProfilePage() {
           <div className="flex items-center gap-2">
             {!isEditing ? (
               <button
-                onClick={() => setIsEditing(true)}
+                onClick={() => {
+                  if (data) {
+                    setFormData({
+                      name: data.name || '',
+                      bio: data.bio || '',
+                      contact_number: data.contact_number || '',
+                      building: data.building || '',
+                      room_number: data.room_number || ''
+                    });
+                  }
+                  setIsEditing(true);
+                }}
                 className="inline-flex items-center gap-2 px-4 py-2 border border-border bg-white hover:bg-surface-alt text-ink text-sm font-medium rounded-xl transition-colors shadow-sm"
               >
                 <Edit3 size={15} />
@@ -160,11 +160,11 @@ export default function ProfilePage() {
             <span className="text-xs font-semibold uppercase tracking-wider">Reliability Score</span>
             <Award size={18} className="text-amber-500" />
           </div>
-          <div className="text-3xl font-bold text-ink mb-1">{reliability}%</div>
+          <div className="text-3xl font-bold text-ink mb-1">{reliability.toFixed(1)} <span className="text-base font-normal text-ink-muted">/ 5.0</span></div>
           <div className="w-full bg-surface-alt rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-emerald-500 h-full rounded-full transition-all duration-500"
-              style={{ width: `${Math.min(reliability, 100)}%` }}
+              style={{ width: `${Math.min(100, (reliability / 5) * 100)}%` }}
             />
           </div>
         </div>

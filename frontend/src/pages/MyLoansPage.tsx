@@ -6,14 +6,20 @@ import { Link } from 'react-router-dom';
 import { CheckCircle, X, Clock, ArrowRight, QrCode } from 'lucide-react';
 import clsx from 'clsx';
 
+import { QRCodeSVG } from 'qrcode.react';
+import { getApiErrorMessage } from '../api';
+
 const STATUS_COLORS: Record<string, string> = {
   requested: 'bg-blue-50 text-blue-700',
   approved: 'bg-accent/20 text-brand',
+  reserved: 'bg-accent/20 text-brand',
   active: 'bg-green-50 text-green-700',
+  return_requested: 'bg-amber-50 text-amber-700',
   returned: 'bg-brand/10 text-brand',
   overdue: 'bg-red-50 text-red-700',
   rejected: 'bg-border text-ink-subtle',
-  cancelled: 'bg-border text-ink-subtle'
+  cancelled: 'bg-border text-ink-subtle',
+  expired: 'bg-border text-ink-subtle'
 };
 
 export default function MyLoansPage() {
@@ -45,6 +51,15 @@ export default function MyLoansPage() {
     onSuccess: () => { toast.success('Request cancelled'); qc.invalidateQueries({ queryKey: ['loans'] }); }
   });
 
+  const requestReturnMut = useMutation({
+    mutationFn: (id: string) => loanApi.requestReturn(id),
+    onSuccess: () => {
+      toast.success('Return requested! Show your return QR code to the owner.');
+      qc.invalidateQueries({ queryKey: ['loans'] });
+    },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Could not request return')),
+  });
+
   const handoverMut = useMutation({
     mutationFn: ({ id, code }: { id: string; code: string }) => loanApi.handover(id, code),
     onSuccess: () => {
@@ -52,7 +67,7 @@ export default function MyLoansPage() {
       setActionLoanId(null); setQrInput(''); setQrType(null);
       qc.invalidateQueries({ queryKey: ['loans'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.error || 'Invalid QR code')
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Invalid QR code'))
   });
 
   const returnMut = useMutation({
@@ -182,8 +197,8 @@ export default function MyLoansPage() {
                 </>
               )}
 
-              {/* Handover QR verification */}
-              {loan.status === 'approved' && (
+              {/* Handover QR verification (Owner verifies borrower's handover code) */}
+              {['approved', 'reserved'].includes(loan.status) && view === 'lending' && (
                 <button
                   onClick={() => { setActionLoanId(loan.id); setQrType('handover'); }}
                   className="btn btn-accent text-xs py-1.5 px-3"
@@ -192,18 +207,29 @@ export default function MyLoansPage() {
                 </button>
               )}
 
-              {/* Return QR verification */}
-              {loan.status === 'active' && view === 'borrowing' && (
+              {/* Borrower requests return */}
+              {['active', 'overdue'].includes(loan.status) && view === 'borrowing' && (
+                <button
+                  onClick={() => requestReturnMut.mutate(loan.id)}
+                  disabled={requestReturnMut.isPending}
+                  className="btn btn-primary text-xs py-1.5 px-3"
+                >
+                  <ArrowRight size={14} /> Request Return
+                </button>
+              )}
+
+              {/* Owner confirms return via QR/code */}
+              {['active', 'overdue', 'return_requested'].includes(loan.status) && view === 'lending' && (
                 <button
                   onClick={() => { setActionLoanId(loan.id); setQrType('return'); }}
                   className="btn btn-primary text-xs py-1.5 px-3"
                 >
-                  <ArrowRight size={14} /> Return Resource
+                  <QrCode size={14} /> Confirm Return
                 </button>
               )}
 
               {/* Cancel */}
-              {view === 'borrowing' && ['requested', 'approved'].includes(loan.status) && (
+              {view === 'borrowing' && ['requested', 'approved', 'reserved'].includes(loan.status) && (
                 <button onClick={() => cancelMut.mutate(loan.id)} className="btn btn-ghost text-xs py-1.5 px-3 text-red-600 hover:text-red-700">
                   Cancel Request
                 </button>
@@ -215,11 +241,27 @@ export default function MyLoansPage() {
               </Link>
             </div>
 
-            {/* QR code info */}
-            {loan.status === 'approved' && loan.qr_handover_code && (
-              <div className="mt-3 p-2.5 bg-accent/10 rounded-xl text-xs text-brand">
-                <strong>Handover code:</strong> <code className="font-mono">{loan.qr_handover_code}</code>
-                <div className="text-ink-muted mt-0.5">Share this with the other party for handover verification.</div>
+            {/* QR code info for borrower */}
+            {['approved', 'reserved'].includes(loan.status) && loan.qr_handover_code && (
+              <div className="mt-3 p-3 bg-accent/10 rounded-xl text-xs text-brand flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="bg-white p-2 rounded-lg border border-border self-start">
+                  <QRCodeSVG value={loan.qr_handover_code} size={84} />
+                </div>
+                <div>
+                  <div className="font-semibold mb-1">Handover Verification Code</div>
+                  <div>Show this QR code or share manual code <code className="font-mono font-bold select-all bg-white px-1.5 py-0.5 rounded">{loan.qr_handover_code}</code> with the owner at pickup.</div>
+                </div>
+              </div>
+            )}
+            {['active', 'overdue', 'return_requested'].includes(loan.status) && loan.qr_return_code && (
+              <div className="mt-3 p-3 bg-surface-soft rounded-xl text-xs text-brand flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="bg-white p-2 rounded-lg border border-border self-start">
+                  <QRCodeSVG value={loan.qr_return_code} size={84} />
+                </div>
+                <div>
+                  <div className="font-semibold mb-1">Return Verification Code</div>
+                  <div>Show this QR code or share manual code <code className="font-mono font-bold select-all bg-white px-1.5 py-0.5 rounded">{loan.qr_return_code}</code> with the owner when returning the item.</div>
+                </div>
               </div>
             )}
           </div>

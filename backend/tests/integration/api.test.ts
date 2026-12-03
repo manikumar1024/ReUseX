@@ -1,0 +1,260 @@
+import request from 'supertest';
+import app from '../../src/index';
+import { query, closePool, checkDatabaseReadiness } from '../../src/config/database';
+import { setTestGoogleVerifier } from '../../src/services/googleAuthService';
+
+function extractCookie(setCookieHeaders: string[] | undefined, name: string): string | null {
+  if (!setCookieHeaders) return null;
+  for (const header of setCookieHeaders) {
+    if (header.startsWith(`${name}=`)) {
+      return header.split(';')[0].slice(name.length + 1);
+    }
+  }
+  return null;
+}
+
+describe('ReUseX Backend Integration Suite', () => {
+  let dbAvailable = false;
+  const createdUserIds: string[] = [];
+  const createdResourceIds: string[] = [];
+  let institutionId = '';
+
+  const ownerSub = `test-sub-owner-${Date.now()}`;
+  const borrowerSub = `test-sub-borrower-${Date.now()}`;
+  const ownerEmail = `test-owner-${Date.now()}@campusloop.edu`;
+  const borrowerEmail = `test-borrower-${Date.now()}@campusloop.edu`;
+
+  let ownerAgent: ReturnType<typeof request.agent>;
+  let ownerCsrf = '';
+  let borrowerAgent: ReturnType<typeof request.agent>;
+  let borrowerCsrf = '';
+
+  beforeAll(async () => {
+    dbAvailable = await checkDatabaseReadiness();
+    if (!dbAvailable) return;
+
+    const instRes = await query<{ id: string }>('SELECT id FROM institutions WHERE is_active = true ORDER BY created_at ASC LIMIT 1');
+    institutionId = instRes.rows[0]?.id || '';
+
+    setTestGoogleVerifier(async (credential: string) => {
+      if (credential === 'owner-token') {
+        return { sub: ownerSub, email: ownerEmail, emailVerified: true, name: 'Test Owner', picture: null };
+      }
+      if (credential === 'borrower-token') {
+        return { sub: borrowerSub, email: borrowerEmail, emailVerified: true, name: 'Test Borrower', picture: null };
+      }
+      throw new Error('Invalid Google credential');
+    });
+
+    ownerAgent = request.agent(app);
+    borrowerAgent = request.agent(app);
+  });
+
+  afterAll(async () => {
+    setTestGoogleVerifier(null);
+    if (dbAvailable) {
+      if (createdResourceIds.length > 0) {
+        await query('DELETE FROM loans WHERE resource_id = ANY($1::uuid[])', [createdResourceIds]).catch(() => {});
+        await query('DELETE FROM resources WHERE id = ANY($1::uuid[])', [createdResourceIds]).catch(() => {});
+      }
+      if (createdUserIds.length > 0) {
+        await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [createdUserIds]).catch(() => {});
+      }
+    }
+    await closePool();
+  });
+
+  test('GET /api/health returns service status', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.service).toBe('reusex-api');
+  });
+
+  test('GET /api/ready checks database connectivity', async () => {
+    if (!dbAvailable) return;
+    const res = await request(app).get('/api/ready');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ready');
+  });
+
+  test('Protected routes reject unauthenticated requests with 401', async () => {
+    const resMe = await request(app).get('/api/auth/me');
+    expect(resMe.status).toBe(401);
+
+    const resLoans = await request(app).get('/api/loans');
+    expect(resLoans.status).toBe(401);
+
+    const resAdmin = await request(app).get('/api/admin/users');
+    expect(resAdmin.status).toBe(401);
+  });
+
+  test('Invalid Google credential is rejected with 401', async () => {
+    if (!dbAvailable) return;
+    const res = await request(app).post('/api/auth/google/token').send({ credential: 'bad-token-123456' });
+    expect(res.status).toBe(401);
+  });
+
+  test('Google sign-in creates user, sets HttpOnly session + CSRF cookies, and restores session', async () => {
+    if (!dbAvailable) return;
+
+    const loginRes = await ownerAgent.post('/api/auth/google/token').send({ credential: 'owner-token' });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.user.email).toBe(ownerEmail);
+    expect(loginRes.body.user.role).toBe('student');
+    createdUserIds.push(loginRes.body.user.id);
+
+    const setCookies = loginRes.headers['set-cookie'] as unknown as string[] | undefined;
+    expect(extractCookie(setCookies, 'reusex_session')).toBeTruthy();
+    ownerCsrf = extractCookie(setCookies, 'reusex_csrf') || '';
+    expect(ownerCsrf).toBeTruthy();
+
+    // Session restoration via /api/auth/me
+    const meRes = await ownerAgent.get('/api/auth/me');
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.user.id).toBe(loginRes.body.user.id);
+
+    // Complete onboarding (cannot self-assign campus_admin)
+    const onboardRes = await ownerAgent
+      .post('/api/auth/onboarding')
+      .set('X-CSRF-Token', ownerCsrf)
+      .send({
+        name: 'Test Owner',
+        institution_id: institutionId,
+        requested_role: 'student',
+      });
+    expect(onboardRes.status).toBe(200);
+    expect(onboardRes.body.user.role).toBe('student');
+    expect(onboardRes.body.membership_status).toBe('approved');
+  });
+
+  test('Duplicate Google sign-in reuses same user account (no duplicate user)', async () => {
+    if (!dbAvailable) return;
+
+    const loginRes = await borrowerAgent.post('/api/auth/google/token').send({ credential: 'borrower-token' });
+    expect(loginRes.status).toBe(200);
+    const firstId = loginRes.body.user.id;
+    createdUserIds.push(firstId);
+    borrowerCsrf = extractCookie(loginRes.headers['set-cookie'] as unknown as string[] | undefined, 'reusex_csrf') || '';
+
+    await borrowerAgent
+      .post('/api/auth/onboarding')
+      .set('X-CSRF-Token', borrowerCsrf)
+      .send({ name: 'Test Borrower', institution_id: institutionId, requested_role: 'student' });
+
+    const secondLogin = await borrowerAgent.post('/api/auth/google/token').send({ credential: 'borrower-token' });
+    expect(secondLogin.status).toBe(200);
+    expect(secondLogin.body.user.id).toBe(firstId);
+    borrowerCsrf = extractCookie(secondLogin.headers['set-cookie'] as unknown as string[] | undefined, 'reusex_csrf') || borrowerCsrf;
+  });
+
+  test('Non-admin user cannot access admin endpoints (403)', async () => {
+    if (!dbAvailable) return;
+    const res = await borrowerAgent.get('/api/admin/users');
+    expect(res.status).toBe(403);
+  });
+
+  test('Resource creation (with apostrophe/SQL characters) & complete borrowing + QR lifecycle', async () => {
+    if (!dbAvailable) return;
+
+    // 1. Create resource with apostrophe to verify SQL injection safety
+    const createRes = await ownerAgent
+      .post('/api/resources')
+      .set('X-CSRF-Token', ownerCsrf)
+      .send({
+        title: "O'Reilly's Scientific Calculator",
+        description: 'Casio fx-991EX scientific calculator in great condition for campus exams.',
+        condition: 'excellent',
+        quantity: 2,
+        mode: 'borrow',
+        location: 'Block A',
+      });
+    expect(createRes.status).toBe(201);
+    const resourceId = createRes.body.resource.id;
+    createdResourceIds.push(resourceId);
+
+    // 2. Requesting more than available stock fails with 400
+    const overReq = await borrowerAgent
+      .post(`/api/resources/${resourceId}/request`)
+      .set('X-CSRF-Token', borrowerCsrf)
+      .send({ quantity: 5, notes: 'Need 5' });
+    expect(overReq.status).toBe(400);
+
+    // 3. Valid borrow request (qty 1)
+    const borrowReq = await borrowerAgent
+      .post(`/api/resources/${resourceId}/request`)
+      .set('X-CSRF-Token', borrowerCsrf)
+      .send({ quantity: 1, notes: 'For tomorrow exam' });
+    expect(borrowReq.status).toBe(201);
+    const loanId = borrowReq.body.loan.id;
+
+    // 4. Owner approves loan -> reserves inventory (available_quantity 2 -> 1)
+    const approveRes = await ownerAgent
+      .patch(`/api/loans/${loanId}`)
+      .set('X-CSRF-Token', ownerCsrf)
+      .send({ action: 'approve' });
+    expect(approveRes.status).toBe(200);
+    expect(approveRes.body.loan.status).toBe('approved');
+
+    // Fetch borrower's view to get handover QR code
+    const borrowerLoanRes = await borrowerAgent.get(`/api/loans/${loanId}`);
+    expect(borrowerLoanRes.status).toBe(200);
+    const handoverCode = borrowerLoanRes.body.loan.qr_handover_code;
+    expect(handoverCode).toBeTruthy();
+
+    // 5. Verify handover QR -> active
+    const handoverRes = await ownerAgent
+      .post(`/api/loans/${loanId}/handover`)
+      .set('X-CSRF-Token', ownerCsrf)
+      .send({ qr_code: handoverCode });
+    expect(handoverRes.status).toBe(200);
+    expect(handoverRes.body.status).toBe('active');
+
+    // 6. Replay handover QR fails
+    const replayRes = await ownerAgent
+      .post(`/api/loans/${loanId}/handover`)
+      .set('X-CSRF-Token', ownerCsrf)
+      .send({ qr_code: handoverCode });
+    expect(replayRes.status).toBeGreaterThanOrEqual(400);
+
+    // 7. Borrower requests return & gets return QR code
+    const reqReturnRes = await borrowerAgent
+      .post(`/api/loans/${loanId}/request-return`)
+      .set('X-CSRF-Token', borrowerCsrf);
+    expect(reqReturnRes.status).toBe(200);
+
+    const borrowerLoanAfter = await borrowerAgent.get(`/api/loans/${loanId}`);
+    const returnCode = borrowerLoanAfter.body.loan.qr_return_code;
+    expect(returnCode).toBeTruthy();
+
+    // 8. Owner confirms return -> returned & inventory restored (1 -> 2)
+    const returnRes = await ownerAgent
+      .post(`/api/loans/${loanId}/return`)
+      .set('X-CSRF-Token', ownerCsrf)
+      .send({ qr_code: returnCode, condition_note: 'Returned in excellent condition' });
+    expect(returnRes.status).toBe(200);
+    expect(returnRes.body.status).toBe('returned');
+
+    // 9. Duplicate return fails
+    const dupReturnRes = await ownerAgent
+      .post(`/api/loans/${loanId}/return`)
+      .set('X-CSRF-Token', ownerCsrf)
+      .send({ qr_code: returnCode });
+    expect(dupReturnRes.status).toBeGreaterThanOrEqual(400);
+
+    // 10. Save & Report resource
+    const saveRes = await borrowerAgent.post(`/api/resources/${resourceId}/save`).set('X-CSRF-Token', borrowerCsrf);
+    expect(saveRes.status).toBe(200);
+    const unsaveRes = await borrowerAgent.delete(`/api/resources/${resourceId}/save`).set('X-CSRF-Token', borrowerCsrf);
+    expect(unsaveRes.status).toBe(200);
+  });
+
+  test('Logout invalidates server session', async () => {
+    if (!dbAvailable) return;
+    const logoutRes = await borrowerAgent.post('/api/auth/logout').set('X-CSRF-Token', borrowerCsrf);
+    expect(logoutRes.status).toBe(200);
+
+    const meAfter = await borrowerAgent.get('/api/auth/me');
+    expect(meAfter.status).toBe(401);
+  });
+});

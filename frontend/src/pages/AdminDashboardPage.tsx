@@ -26,7 +26,7 @@ const ROLES = [
 
 export default function AdminDashboardPage() {
   const qc = useQueryClient();
-  const [activeTab, setActiveTab] = useState<'analytics' | 'users' | 'underutilized'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'memberships' | 'reports' | 'overdue' | 'users' | 'underutilized' | 'audit'>('analytics');
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('');
   const [userPage, setUserPage] = useState(1);
@@ -56,6 +56,53 @@ export default function AdminDashboardPage() {
         limit: '20',
       }).then((r) => r.data),
     enabled: activeTab === 'users',
+  });
+
+  const { data: membershipsData } = useQuery({
+    queryKey: ['admin-memberships'],
+    queryFn: () => adminApi.memberships('pending').then((r) => r.data),
+    enabled: activeTab === 'memberships' || activeTab === 'analytics',
+  });
+
+  const { data: reportsData } = useQuery({
+    queryKey: ['admin-reports'],
+    queryFn: () => adminApi.reports('open').then((r) => r.data),
+    enabled: activeTab === 'reports' || activeTab === 'analytics',
+  });
+
+  const { data: overdueData } = useQuery({
+    queryKey: ['admin-overdue'],
+    queryFn: () => adminApi.overdueLoans().then((r) => r.data),
+    enabled: activeTab === 'overdue',
+  });
+
+  const { data: auditData } = useQuery({
+    queryKey: ['admin-audit'],
+    queryFn: () => adminApi.auditLogs().then((r) => r.data),
+    enabled: activeTab === 'audit',
+  });
+
+  const reviewMembershipMut = useMutation({
+    mutationFn: ({ id, status, role }: { id: string; status: string; role?: string }) =>
+      adminApi.reviewMembership(id, { status, role }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-memberships'] });
+      toast.success('Membership decision saved');
+    },
+    onError: (err: unknown) => {
+      const msg = (err as { response?: { data?: { error?: { message?: string } | string } } })?.response?.data?.error;
+      toast.error(typeof msg === 'string' ? msg : msg?.message || 'Failed to review membership');
+    },
+  });
+
+  const reviewReportMut = useMutation({
+    mutationFn: ({ id, status, resource_action }: { id: string; status: string; resource_action: string }) =>
+      adminApi.reviewReport(id, { status, resource_action }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-reports'] });
+      toast.success('Report updated');
+    },
+    onError: () => toast.error('Failed to update report'),
   });
 
   const updateUserMut = useMutation({
@@ -101,16 +148,16 @@ export default function AdminDashboardPage() {
         </div>
         <div className="flex gap-2">
           <Link
-            to="/app/purchase-check"
+            to="/app/knowledge"
             className="px-4 py-2 bg-surface-card border border-border hover:bg-surface-alt text-ink text-sm font-medium rounded-xl transition-colors shadow-sm"
           >
-            Run Purchase Check
+            Policy Knowledge Base
           </Link>
         </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex border-b border-border gap-6 text-sm font-medium">
+      <div className="flex flex-wrap border-b border-border gap-5 text-sm font-medium">
         <button
           onClick={() => setActiveTab('analytics')}
           className={clsx(
@@ -120,7 +167,50 @@ export default function AdminDashboardPage() {
               : 'border-transparent text-ink-muted hover:text-ink'
           )}
         >
-          Circularity & Analytics
+          Analytics
+        </button>
+        <button
+          onClick={() => setActiveTab('memberships')}
+          className={clsx(
+            'pb-3 border-b-2 transition-colors flex items-center gap-1.5',
+            activeTab === 'memberships'
+              ? 'border-emerald-600 text-emerald-700 font-bold'
+              : 'border-transparent text-ink-muted hover:text-ink'
+          )}
+        >
+          <span>Memberships</span>
+          {(membershipsData?.memberships?.length || 0) > 0 && (
+            <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">
+              {membershipsData.memberships.length}
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => setActiveTab('reports')}
+          className={clsx(
+            'pb-3 border-b-2 transition-colors flex items-center gap-1.5',
+            activeTab === 'reports'
+              ? 'border-emerald-600 text-emerald-700 font-bold'
+              : 'border-transparent text-ink-muted hover:text-ink'
+          )}
+        >
+          <span>Reports</span>
+          {(reportsData?.reports?.length || 0) > 0 && (
+            <span className="text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-bold">
+              {reportsData.reports.length}
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => setActiveTab('overdue')}
+          className={clsx(
+            'pb-3 border-b-2 transition-colors',
+            activeTab === 'overdue'
+              ? 'border-emerald-600 text-emerald-700 font-bold'
+              : 'border-transparent text-ink-muted hover:text-ink'
+          )}
+        >
+          Overdue Loans
         </button>
         <button
           onClick={() => setActiveTab('users')}
@@ -147,12 +237,23 @@ export default function AdminDashboardPage() {
               : 'border-transparent text-ink-muted hover:text-ink'
           )}
         >
-          <span>Underutilized Assets</span>
+          <span>Underutilized</span>
           {(underutilized?.resources?.length || 0) > 0 && (
             <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">
               {underutilized.resources.length}
             </span>
           )}
+        </button>
+        <button
+          onClick={() => setActiveTab('audit')}
+          className={clsx(
+            'pb-3 border-b-2 transition-colors',
+            activeTab === 'audit'
+              ? 'border-emerald-600 text-emerald-700 font-bold'
+              : 'border-transparent text-ink-muted hover:text-ink'
+          )}
+        >
+          Audit Logs
         </button>
       </div>
 
@@ -218,7 +319,7 @@ export default function AdminDashboardPage() {
                 <div className="h-52">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={analytics.categories.slice(0, 8)}>
-                      <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                      <XAxis dataKey="category" tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
                       <Bar dataKey="count" fill="#163C2A" radius={[4, 4, 0, 0]} />
@@ -466,6 +567,138 @@ export default function AdminDashboardPage() {
                     <span>{res.ai_insight}</span>
                   </div>
                 )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: MEMBERSHIPS */}
+      {activeTab === 'memberships' && (
+        <div className="space-y-4">
+          <h2 className="text-lg font-bold text-ink">Pending Institutional Memberships</h2>
+          {(membershipsData?.memberships || []).length === 0 ? (
+            <div className="bg-surface-card border border-border rounded-2xl p-8 text-center text-sm text-ink-muted">
+              No pending membership requests.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(membershipsData?.memberships || []).map((m: { id: string; user_name: string; google_email: string; institutional_email: string; requested_role: string; department_name?: string; notes?: string }) => (
+                <div key={m.id} className="bg-surface-card border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="font-semibold text-ink">{m.user_name}</div>
+                    <div className="text-xs text-ink-muted">
+                      Google: {m.google_email} {m.institutional_email ? `· Inst: ${m.institutional_email}` : ''}
+                    </div>
+                    <div className="text-xs text-ink-subtle mt-1">
+                      Requested role: <span className="capitalize font-medium text-ink">{m.requested_role.replace(/_/g, ' ')}</span>
+                      {m.department_name ? ` · ${m.department_name}` : ''}
+                    </div>
+                    {m.notes && <p className="text-xs text-ink-muted mt-1 italic">"{m.notes}"</p>}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => reviewMembershipMut.mutate({ id: m.id, status: 'approved', role: m.requested_role })}
+                      className="px-3 py-1.5 rounded-lg bg-brand text-white text-xs font-medium hover:bg-brand-light"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => reviewMembershipMut.mutate({ id: m.id, status: 'rejected' })}
+                      className="px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-rose-600 hover:bg-rose-50"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: REPORTS */}
+      {activeTab === 'reports' && (
+        <div className="space-y-4">
+          <h2 className="text-lg font-bold text-ink">Open Resource Reports</h2>
+          {(reportsData?.reports || []).length === 0 ? (
+            <div className="bg-surface-card border border-border rounded-2xl p-8 text-center text-sm text-ink-muted">
+              No open listing reports.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(reportsData?.reports || []).map((rep: { id: string; resource_title: string; reason: string; details?: string; reporter_name: string; owner_name: string }) => (
+                <div key={rep.id} className="bg-surface-card border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="font-semibold text-ink">{rep.resource_title}</div>
+                    <div className="text-xs text-rose-600 font-medium capitalize mt-0.5">Reason: {rep.reason}</div>
+                    <div className="text-xs text-ink-muted mt-0.5">Reported by {rep.reporter_name} · Owner: {rep.owner_name}</div>
+                    {rep.details && <p className="text-xs text-ink-muted mt-1">{rep.details}</p>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => reviewReportMut.mutate({ id: rep.id, status: 'resolved', resource_action: 'mark_unavailable' })}
+                      className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700"
+                    >
+                      Hide Listing
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => reviewReportMut.mutate({ id: rep.id, status: 'dismissed', resource_action: 'none' })}
+                      className="px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-ink hover:bg-surface-alt"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: OVERDUE */}
+      {activeTab === 'overdue' && (
+        <div className="space-y-4">
+          <h2 className="text-lg font-bold text-ink">Overdue Loans</h2>
+          {(overdueData?.overdue_loans || []).length === 0 ? (
+            <div className="bg-surface-card border border-border rounded-2xl p-8 text-center text-sm text-ink-muted">
+              No overdue loans right now.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(overdueData?.overdue_loans || []).map((loan: { id: string; resource_title: string; borrower_name: string; borrower_email: string; owner_name: string; requested_until: string }) => (
+                <div key={loan.id} className="bg-surface-card border border-border border-l-4 border-l-rose-500 rounded-2xl p-5 flex items-center justify-between">
+                  <div>
+                    <div className="font-semibold text-ink">{loan.resource_title}</div>
+                    <div className="text-xs text-ink-muted">Borrower: {loan.borrower_name} ({loan.borrower_email}) · Owner: {loan.owner_name}</div>
+                  </div>
+                  <div className="text-xs font-semibold text-rose-600">
+                    Due {loan.requested_until ? new Date(loan.requested_until).toLocaleDateString() : 'N/A'}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: AUDIT LOGS */}
+      {activeTab === 'audit' && (
+        <div className="bg-surface-card border border-border rounded-2xl overflow-hidden shadow-sm">
+          <div className="p-4 border-b border-border font-semibold text-sm text-ink">Recent Governance Audit Logs</div>
+          <div className="divide-y divide-border">
+            {(auditData?.logs || []).map((log: { id: string; action: string; entity_type: string; actor_name?: string; created_at: string }) => (
+              <div key={log.id} className="px-4 py-3 flex items-center justify-between text-xs">
+                <div>
+                  <span className="font-semibold text-ink">{log.action}</span>{' '}
+                  <span className="text-ink-muted">on {log.entity_type}</span>
+                  {log.actor_name && <span className="text-ink-subtle"> by {log.actor_name}</span>}
+                </div>
+                <span className="text-ink-subtle">{new Date(log.created_at).toLocaleString()}</span>
               </div>
             ))}
           </div>

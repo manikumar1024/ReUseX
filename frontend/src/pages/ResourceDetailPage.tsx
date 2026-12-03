@@ -4,14 +4,17 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { resourceApi } from '../api';
 import { useAuthStore } from '../store';
 import toast from 'react-hot-toast';
-import { MapPin, Star, Package, ArrowLeft, CheckCircle, AlertTriangle } from 'lucide-react';
+import { MapPin, Star, Package, ArrowLeft, CheckCircle, AlertTriangle, Bookmark, Flag, Pencil } from 'lucide-react';
+import { getApiErrorMessage } from '../api';
 
 export default function ResourceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const qc = useQueryClient();
-  const [requestForm, setRequestForm] = useState({ notes: '', days: 7, show: false });
+  const [requestForm, setRequestForm] = useState({ notes: '', days: 7, quantity: 1, show: false });
+  const [reportModal, setReportModal] = useState({ open: false, reason: 'misleading', details: '' });
+  const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['resource', id],
@@ -19,20 +22,39 @@ export default function ResourceDetailPage() {
   });
 
   const requestMut = useMutation({
-    mutationFn: (vars: { notes: string; days: number }) => resourceApi.request(id!, {
+    mutationFn: (vars: { notes: string; days: number; quantity: number }) => resourceApi.request(id!, {
       notes: vars.notes,
       requested_from: new Date().toISOString(),
       requested_until: new Date(Date.now() + vars.days * 86400000).toISOString(),
-      quantity: 1
+      quantity: vars.quantity
     }),
     onSuccess: () => {
       toast.success('Request submitted successfully!');
       qc.invalidateQueries({ queryKey: ['resource', id] });
       setRequestForm(f => ({ ...f, show: false }));
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.error || 'Request failed');
+    onError: (err: unknown) => {
+      toast.error(getApiErrorMessage(err, 'Request failed'));
     }
+  });
+
+  const saveMut = useMutation({
+    mutationFn: (currentlySaved: boolean) => (currentlySaved ? resourceApi.unsave(id!) : resourceApi.save(id!)),
+    onSuccess: (_res, currentlySaved) => {
+      setSavedOverride(!currentlySaved);
+      toast.success(currentlySaved ? 'Removed from saved resources' : 'Saved to your bookmarks');
+      qc.invalidateQueries({ queryKey: ['saved-resources'] });
+    },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Could not update bookmark')),
+  });
+
+  const reportMut = useMutation({
+    mutationFn: () => resourceApi.report(id!, { reason: reportModal.reason, details: reportModal.details }),
+    onSuccess: () => {
+      toast.success('Report submitted for administrator review');
+      setReportModal({ open: false, reason: 'misleading', details: '' });
+    },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, 'Failed to submit report')),
   });
 
   if (isLoading) {
@@ -60,6 +82,7 @@ export default function ResourceDetailPage() {
   const r = data.resource;
   const isOwner = r.owner_id === user?.id;
   const canRequest = !isOwner && r.status === 'available' && r.available_quantity > 0;
+  const isSaved = savedOverride !== null ? savedOverride : Boolean(r.is_saved);
 
   return (
     <div className="p-6 max-w-5xl animate-fade-in">
@@ -231,9 +254,37 @@ export default function ResourceDetailPage() {
           )}
 
           {isOwner && (
-            <div className="card-flat p-4 text-center text-sm text-ink-muted">
-              This is your listing
-              <Link to="/app/resources" className="block mt-2 text-brand font-medium hover:underline">Manage my resources</Link>
+            <div className="card-flat p-4 text-center text-sm text-ink-muted space-y-2">
+              <p>This is your listing</p>
+              <div className="flex items-center justify-center gap-3">
+                <Link to={`/app/resources/${r.id}/edit`} className="inline-flex items-center gap-1 text-brand font-medium hover:underline">
+                  <Pencil size={13} /> Edit listing
+                </Link>
+                <Link to="/app/resources" className="text-brand font-medium hover:underline">Manage all</Link>
+              </div>
+            </div>
+          )}
+
+          {!isOwner && (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => saveMut.mutate(isSaved)}
+                disabled={saveMut.isPending}
+                className="btn btn-outline flex-1 justify-center text-xs"
+              >
+                <Bookmark size={14} className={isSaved ? 'fill-brand text-brand' : ''} />
+                {isSaved ? 'Saved' : 'Save Resource'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setReportModal(m => ({ ...m, open: true }))}
+                className="btn btn-outline text-xs text-ink-muted hover:text-danger"
+                aria-label="Report listing"
+              >
+                <Flag size={14} />
+                Report
+              </button>
             </div>
           )}
 
@@ -251,11 +302,19 @@ export default function ResourceDetailPage() {
             <div className="card p-5 animate-fade-in">
               <h3 className="font-medium text-brand mb-4">Send Request</h3>
               <div className="space-y-3">
-                <div>
-                  <label className="label">Duration (days)</label>
-                  <input type="number" className="input" min={1} max={90}
-                    value={requestForm.days}
-                    onChange={e => setRequestForm(f => ({ ...f, days: parseInt(e.target.value) || 1 }))} />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="label">Quantity (max {r.available_quantity})</label>
+                    <input type="number" className="input" min={1} max={r.available_quantity}
+                      value={requestForm.quantity}
+                      onChange={e => setRequestForm(f => ({ ...f, quantity: Math.max(1, Math.min(r.available_quantity, parseInt(e.target.value) || 1)) }))} />
+                  </div>
+                  <div>
+                    <label className="label">Duration (days)</label>
+                    <input type="number" className="input" min={1} max={90}
+                      value={requestForm.days}
+                      onChange={e => setRequestForm(f => ({ ...f, days: parseInt(e.target.value) || 1 }))} />
+                  </div>
                 </div>
                 <div>
                   <label className="label">Message to owner (optional)</label>
@@ -266,7 +325,7 @@ export default function ResourceDetailPage() {
                 </div>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => requestMut.mutate({ notes: requestForm.notes, days: requestForm.days })}
+                    onClick={() => requestMut.mutate({ notes: requestForm.notes, days: requestForm.days, quantity: requestForm.quantity })}
                     disabled={requestMut.isPending}
                     className="btn btn-primary flex-1 justify-center"
                   >
@@ -281,6 +340,49 @@ export default function ResourceDetailPage() {
           )}
         </div>
       </div>
+      {reportModal.open && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <div className="bg-surface border border-border rounded-2xl max-w-md w-full p-6 shadow-lg space-y-4">
+            <h3 className="text-lg font-semibold text-ink">Report Resource Listing</h3>
+            <div>
+              <label className="label">Reason</label>
+              <select
+                className="input"
+                value={reportModal.reason}
+                onChange={(e) => setReportModal((m) => ({ ...m, reason: e.target.value }))}
+              >
+                <option value="misleading">Misleading or inaccurate description</option>
+                <option value="prohibited">Prohibited campus item</option>
+                <option value="unsafe">Unsafe or damaged equipment</option>
+                <option value="spam">Spam or duplicate listing</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">Details (optional)</label>
+              <textarea
+                className="textarea h-24"
+                value={reportModal.details}
+                onChange={(e) => setReportModal((m) => ({ ...m, details: e.target.value }))}
+                placeholder="Provide context for the campus moderator..."
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setReportModal((m) => ({ ...m, open: false }))} className="btn btn-outline">
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={reportMut.isPending}
+                onClick={() => reportMut.mutate()}
+                className="btn bg-danger text-white hover:opacity-90"
+              >
+                {reportMut.isPending ? 'Submitting...' : 'Submit Report'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

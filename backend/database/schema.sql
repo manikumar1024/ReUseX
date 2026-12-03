@@ -336,10 +336,38 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER resources_updated_at BEFORE UPDATE ON resources FOR EACH ROW EXECUTE FUNCTION update_updated_at();
-CREATE TRIGGER users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at();
-CREATE TRIGGER requirements_updated_at BEFORE UPDATE ON requirements FOR EACH ROW EXECUTE FUNCTION update_updated_at();
-CREATE TRIGGER loans_updated_at BEFORE UPDATE ON loans FOR EACH ROW EXECUTE FUNCTION update_updated_at();
-CREATE TRIGGER purchase_requests_updated_at BEFORE UPDATE ON purchase_requests FOR EACH ROW EXECUTE FUNCTION update_updated_at();
-CREATE TRIGGER knowledge_documents_updated_at BEFORE UPDATE ON knowledge_documents FOR EACH ROW EXECUTE FUNCTION update_updated_at();
-CREATE TRIGGER departments_updated_at BEFORE UPDATE ON departments FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+DROP TRIGGER IF EXISTS resources_updated_at ON resources;
+CREATE TRIGGER resources_updated_at
+BEFORE UPDATE ON resources
+FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+DROP TRIGGER IF EXISTS users_updated_at ON users;
+CREATE TRIGGER users_updated_at
+BEFORE UPDATE ON users
+FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+DROP TRIGGER IF EXISTS requirements_updated_at ON requirements;
+CREATE TRIGGER requirements_updated_at
+BEFORE UPDATE ON requirements
+FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+DROP TRIGGER IF EXISTS loans_updated_at ON loans;
+CREATE TRIGGER loans_updated_at
+BEFORE UPDATE ON loans
+FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+DROP TRIGGER IF EXISTS purchase_requests_updated_at ON purchase_requests;
+
+CREATE TRIGGER purchase_requests_updated_at
+BEFORE UPDATE ON purchase_requests
+FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+DROP TRIGGER IF EXISTS knowledge_documents_updated_at ON knowledge_documents;
+CREATE TRIGGER knowledge_documents_updated_at
+BEFORE UPDATE ON knowledge_documents
+FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+DROP TRIGGER IF EXISTS departments_updated_at ON departments;
+CREATE TRIGGER departments_updated_at
+BEFORE UPDATE ON departments
+FOR EACH ROW EXECUTE FUNCTION update_updated_at();

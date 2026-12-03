@@ -1,29 +1,58 @@
 import axios from 'axios';
+import { useAuthStore } from '../store';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+export const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '');
+export const API_ORIGIN = API_BASE.replace(/\/api$/, '');
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+export function getApiErrorMessage(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  const axiosErr = err as { response?: { data?: { error?: string | { message?: string }; message?: string } }; message?: string };
+  const data = axiosErr?.response?.data;
+  if (typeof data?.error === 'string') return data.error;
+  if (data?.error && typeof data.error === 'object' && typeof data.error.message === 'string') {
+    return data.error.message;
+  }
+  if (typeof data?.message === 'string') return data.message;
+  if (axiosErr?.message === 'Network Error') {
+    return 'Unable to reach the server. Please check your connection and try again.';
+  }
+  return fallback;
+}
 
 export const api = axios.create({
   baseURL: API_BASE,
   timeout: 30000,
-  headers: { 'Content-Type': 'application/json' }
+  withCredentials: true,
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// Attach JWT token
+// Attach CSRF token on state-changing requests
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('cl_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  const method = (config.method || 'get').toUpperCase();
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const csrf = readCookie('reusex_csrf');
+    if (csrf) {
+      config.headers['X-CSRF-Token'] = csrf;
+    }
+  }
   return config;
 });
 
-// Handle 401
+// Handle 401 session expiration cleanly
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('cl_token');
-      localStorage.removeItem('cl_user');
-      if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login';
+      const reqUrl = String(error.config?.url || '');
+      useAuthStore.getState().clearAuth();
+      const publicPaths = ['/', '/login', '/privacy', '/terms'];
+      if (!reqUrl.includes('/auth/me') && !publicPaths.includes(window.location.pathname)) {
+        window.location.href = '/login?auth_error=SESSION_EXPIRED';
       }
     }
     return Promise.reject(error);
@@ -32,8 +61,13 @@ api.interceptors.response.use(
 
 // ── Auth ─────────────────────────────────────────────────────────
 export const authApi = {
-  register: (data: Record<string, unknown>) => api.post('/auth/register', data),
-  login: (email: string, password: string) => api.post('/auth/login', { email, password }),
+  config: () => api.get('/auth/config'),
+  institutions: () => api.get('/auth/institutions'),
+  googleStartUrl: (redirect = '/app') => `${API_BASE}/auth/google/start?redirect=${encodeURIComponent(redirect)}`,
+  googleToken: (credential: string) => api.post('/auth/google/token', { credential }),
+  linkLegacy: (password: string) => api.post('/auth/google/link-legacy', { password }),
+  completeOnboarding: (data: Record<string, unknown>) => api.post('/auth/onboarding', data),
+  logout: () => api.post('/auth/logout'),
   me: () => api.get('/auth/me'),
   updateMe: (data: Record<string, unknown>) => api.patch('/auth/me', data),
 };
@@ -41,18 +75,20 @@ export const authApi = {
 // ── Resources ────────────────────────────────────────────────────
 export const resourceApi = {
   list: (params?: Record<string, string>) => api.get('/resources', { params }),
-  /** Returns only the currently-authenticated user's own resources */
   listMine: (params?: Record<string, string>) => api.get('/resources/mine', { params }),
+  listSaved: () => api.get('/resources/saved'),
   get: (id: string) => api.get(`/resources/${id}`),
-  create: (data: FormData | Record<string, unknown>) => api.post('/resources', data, {
-    headers: data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {}
-  }),
+  create: (data: FormData | Record<string, unknown>) =>
+    api.post('/resources', data, {
+      headers: data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {},
+    }),
   update: (id: string, data: Record<string, unknown>) => api.patch(`/resources/${id}`, data),
-  /** Soft-deletes (retires) a resource. Only owner or admin can do this. */
   delete: (id: string) => api.delete(`/resources/${id}`),
   request: (id: string, data: Record<string, unknown>) => api.post(`/resources/${id}/request`, data),
+  save: (id: string) => api.post(`/resources/${id}/save`),
+  unsave: (id: string) => api.delete(`/resources/${id}/save`),
+  report: (id: string, data: { reason: string; details?: string }) => api.post(`/resources/${id}/report`, data),
   getQR: (id: string) => api.get(`/resources/${id}/qr`),
-  /** Returns all resource categories from the database */
   categories: () => api.get('/resources/categories'),
 };
 
@@ -65,10 +101,8 @@ export const requirementApi = {
 
 // ── Search ───────────────────────────────────────────────────────
 export const searchApi = {
-  search: (q: string, filters?: Record<string, string>) =>
-    api.get('/search', { params: { q, ...filters } }),
-  semantic: (q: string, filters?: Record<string, unknown>) =>
-    api.post('/search/semantic', { q, ...filters }),
+  search: (q: string, filters?: Record<string, string>) => api.get('/search', { params: { q, ...filters } }),
+  semantic: (q: string, filters?: Record<string, unknown>) => api.post('/search/semantic', { q, ...filters }),
 };
 
 // ── Loans ────────────────────────────────────────────────────────
@@ -77,17 +111,15 @@ export const loanApi = {
   get: (id: string) => api.get(`/loans/${id}`),
   update: (id: string, action: string, notes?: string) => api.patch(`/loans/${id}`, { action, notes }),
   handover: (id: string, qrCode: string) => api.post(`/loans/${id}/handover`, { qr_code: qrCode }),
-  return: (id: string, qrCode: string, note?: string) => api.post(`/loans/${id}/return`, { qr_code: qrCode, condition_note: note }),
+  requestReturn: (id: string) => api.post(`/loans/${id}/request-return`),
+  return: (id: string, qrCode: string, note?: string) =>
+    api.post(`/loans/${id}/return`, { qr_code: qrCode, condition_note: note }),
 };
 
 // ── AI ───────────────────────────────────────────────────────────
 export const aiApi = {
   extractRequirement: (query: string) => api.post('/ai/extract-requirement', { query }),
-  classifyResource: (data: FormData | Record<string, unknown>) => api.post('/ai/classify-resource', data, {
-    headers: data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {}
-  }),
-  projectPlan: (projectDescription: string) => api.post('/ai/project-plan', { project_description: projectDescription }),
-  match: (requirementText: string, resourceId: string) => api.post('/ai/match', { requirement_text: requirementText, resource_id: resourceId }),
+  classifyResource: (text: string) => api.post('/ai/classify-resource', { text }),
 };
 
 // ── RAG ──────────────────────────────────────────────────────────
@@ -116,23 +148,26 @@ export const adminApi = {
   users: (params?: Record<string, string>) => api.get('/admin/users', { params }),
   updateUser: (id: string, data: Record<string, unknown>) => api.patch(`/admin/users/${id}`, data),
   circularityScore: () => api.get('/admin/circularity-score'),
+  memberships: (status = 'pending') => api.get('/admin/memberships', { params: { status } }),
+  reviewMembership: (id: string, data: { status: string; role?: string; notes?: string }) =>
+    api.patch(`/admin/memberships/${id}`, data),
+  reports: (status = 'open') => api.get('/admin/reports', { params: { status } }),
+  reviewReport: (id: string, data: { status: string; resolution_notes?: string; resource_action?: string }) =>
+    api.patch(`/admin/reports/${id}`, data),
+  overdueLoans: () => api.get('/admin/overdue-loans'),
+  auditLogs: () => api.get('/admin/audit-logs'),
+  createCategory: (data: Record<string, unknown>) => api.post('/admin/categories', data),
+  createDepartment: (data: Record<string, unknown>) => api.post('/admin/departments', data),
   knowledgeBase: () => api.get('/admin/knowledge-base'),
   addDocument: (data: Record<string, unknown>) => api.post('/admin/knowledge-base', data),
 };
 
-// ── Purchases ────────────────────────────────────────────────────
-export const purchaseApi = {
-  check: (data: Record<string, unknown>) => api.post('/purchases/check', data),
-  list: () => api.get('/purchases'),
-};
-
-// ── Stats (real platform-wide stats for landing page) ────────────
+// ── Stats ────────────────────────────────────────────────────────
 export const statsApi = {
-  /** Returns REAL counts from the database. Never hardcoded. Returns 0 when empty. */
   platform: () => api.get('/stats'),
 };
 
-// ── Users (public profiles + reviews) ───────────────────────────
+// ── Users ────────────────────────────────────────────────────────
 export const userApi = {
   getProfile: (id: string) => api.get(`/users/${id}`),
   submitReview: (data: Record<string, unknown>) => api.post('/users/reviews', data),

@@ -1,64 +1,94 @@
 import { Router, Response } from 'express';
+import { z } from 'zod';
 import { query } from '../config/database';
-import { authenticate, AuthRequest } from '../middleware/auth';
-import { asyncHandler } from '../middleware/errorHandler';
-import { getAIProvider } from '../ai';
+import { authenticate, AuthRequest, requireVerifiedMember } from '../middleware/auth';
+import { asyncHandler, createError } from '../middleware/errorHandler';
+import { getAIProvider, isSemanticEmbeddingActive } from '../ai';
 
 const router = Router();
 
-// POST /api/rag/query
-router.post('/query', authenticate, asyncHandler(async (req: AuthRequest, res: Response) => {
-  const { question } = req.body;
+const RagQuerySchema = z.object({
+  question: z.string().trim().min(5, 'Please provide a question (at least 5 characters)').max(1000),
+});
 
-  if (!question || question.trim().length < 5) {
-    res.status(400).json({ error: 'Please provide a question' });
-    return;
+interface RagChunkRow {
+  content: string;
+  title: string;
+  document_id: string;
+  similarity?: number;
+}
+
+// POST /api/rag/query
+router.post('/query', authenticate, requireVerifiedMember, asyncHandler(async (req: AuthRequest, res: Response) => {
+  const parsed = RagQuerySchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw createError(parsed.error.errors[0]?.message || 'Please provide a valid question', 400, 'VALIDATION_ERROR');
   }
 
+  const { question } = parsed.data;
+  const institutionId = req.user!.institution_id;
   const ai = getAIProvider();
 
-  // Generate embedding for the question
-  const { embedding } = await ai.generateEmbedding(question);
+  let chunks: RagChunkRow[] = [];
 
-  // Retrieve relevant chunks
-  let chunks: Array<{ content: string; title: string; document_id: string }> = [];
-
-  try {
-    const result = await query(`
-      SELECT kc.content, kd.title, kd.id as document_id,
-             1 - (kc.embedding <=> $1::vector) as similarity
-      FROM knowledge_chunks kc
-      JOIN knowledge_documents kd ON kd.id = kc.document_id
-      WHERE kd.is_active = true AND kc.embedding IS NOT NULL
-      ORDER BY kc.embedding <=> $1::vector
-      LIMIT 5
-    `, [`[${embedding.join(',')}]`]);
-
-    chunks = result.rows.filter(r => r.similarity > 0.3);
-  } catch {
-    // Vector search failed, fall back to text search
-    const fallback = await query(`
-      SELECT kc.content, kd.title, kd.id as document_id
-      FROM knowledge_chunks kc
-      JOIN knowledge_documents kd ON kd.id = kc.document_id
-      WHERE kd.is_active = true
-        AND kc.content ILIKE $1
-      LIMIT 5
-    `, [`%${question.split(' ').slice(0, 3).join('%')}%`]);
-    chunks = fallback.rows;
+  if (isSemanticEmbeddingActive()) {
+    try {
+      const { embedding } = await ai.generateEmbedding(question);
+      if (embedding.length === 1536) {
+        const result = await query<RagChunkRow>(
+          `SELECT kc.content, kd.title, kd.id AS document_id,
+                  (1 - (kc.embedding <=> $1::vector))::float AS similarity
+           FROM knowledge_chunks kc
+           JOIN knowledge_documents kd ON kd.id = kc.document_id
+           WHERE kd.is_active = true
+             AND (kd.institution_id IS NULL OR kd.institution_id = $2)
+             AND kc.embedding IS NOT NULL
+           ORDER BY kc.embedding <=> $1::vector
+           LIMIT 5`,
+          [`[${embedding.join(',')}]`, institutionId]
+        );
+        chunks = result.rows.filter((r) => (r.similarity ?? 0) > 0.3);
+      }
+    } catch {
+      // Fall through to deterministic full-text search
+    }
   }
 
-  const contextTexts = chunks.map(c => c.content);
-  const sources = chunks.map(c => ({ title: c.title, id: c.document_id }));
+  if (chunks.length === 0) {
+    // Deterministic PostgreSQL full-text search + keyword token fallback
+    const ftsRes = await query<RagChunkRow>(
+      `SELECT kc.content, kd.title, kd.id AS document_id,
+              ts_rank(to_tsvector('english', kd.title || ' ' || kc.content), plainto_tsquery('english', $1))::float AS similarity
+       FROM knowledge_chunks kc
+       JOIN knowledge_documents kd ON kd.id = kc.document_id
+       WHERE kd.is_active = true
+         AND (kd.institution_id IS NULL OR kd.institution_id = $2)
+         AND (
+           to_tsvector('english', kd.title || ' ' || kc.content) @@ plainto_tsquery('english', $1)
+           OR kc.content ILIKE $3
+           OR kd.title ILIKE $3
+         )
+       ORDER BY similarity DESC
+       LIMIT 5`,
+      [question, institutionId, `%${question.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).join('%') || question}%`]
+    );
+    chunks = ftsRes.rows;
+  }
+
+  const contextTexts = chunks.map((c) => c.content);
+  const sources = chunks.map((c) => ({ title: c.title, id: c.document_id }));
 
   const response = await ai.answerWithRAG(question, contextTexts, sources);
 
-  // Log
   await query(
     `INSERT INTO ai_interactions (user_id, type, input_summary, model_used, confidence)
-     VALUES ($1,'rag_query',$2,$3,$4)`,
-    [req.user!.id, question.substring(0, 200), ai.name,
-     response.confidence === 'high' ? 0.9 : response.confidence === 'medium' ? 0.65 : 0.3]
+     VALUES ($1, 'rag_query', $2, $3, $4)`,
+    [
+      req.user!.id,
+      question.substring(0, 200),
+      ai.name,
+      response.confidence === 'high' ? 0.9 : response.confidence === 'medium' ? 0.65 : 0.3,
+    ]
   ).catch(() => {});
 
   res.json({
@@ -66,7 +96,9 @@ router.post('/query', authenticate, asyncHandler(async (req: AuthRequest, res: R
     sources: response.sources,
     confidence: response.confidence,
     model: ai.name,
-    responsible_ai_note: 'This answer is generated using campus knowledge base documents. For official policy, consult your department administrator.'
+    ai_active: ai.name !== 'disabled',
+    responsible_ai_note:
+      'Answers are grounded strictly in campus knowledge base documents. For official policy, consult your department or campus administrator.',
   });
 }));
 
