@@ -138,10 +138,20 @@ app.use('/api/rag', ragRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/stats', statsRoutes);
 
-// Optional single-origin static frontend serving
+// Explicit 404 for unknown API endpoints before SPA fallback
+app.use('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found', code: 'NOT_FOUND' });
+});
+
+// Single-origin static frontend serving (enabled automatically in production or when SERVE_FRONTEND=true)
 if (cfg.serveFrontend) {
-  const frontendDist = path.resolve(__dirname, '../../frontend/dist');
-  if (fs.existsSync(frontendDist)) {
+  const candidates = [
+    path.resolve(__dirname, '../../frontend/dist'),
+    path.resolve(process.cwd(), '../frontend/dist'),
+    path.resolve(process.cwd(), 'frontend/dist'),
+  ];
+  const frontendDist = candidates.find((p) => fs.existsSync(path.join(p, 'index.html')));
+  if (frontendDist) {
     app.use(express.static(frontendDist));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
@@ -150,14 +160,20 @@ if (cfg.serveFrontend) {
       }
       res.sendFile(path.join(frontendDist, 'index.html'));
     });
+  } else if (cfg.nodeEnv === 'production') {
+    console.warn('SERVE_FRONTEND is enabled, but frontend/dist/index.html was not found.');
   }
 }
 
 app.use(errorHandler);
 
 if (cfg.nodeEnv !== 'test' && require.main === module) {
-  const server = app.listen(cfg.port, () => {
-    console.log(`ReUseX API running on port ${cfg.port} (${cfg.nodeEnv}, AI=${cfg.aiMode})`);
+  if (cfg.nodeEnv === 'production' && (!cfg.cloudinaryCloudName || !cfg.cloudinaryApiKey || !cfg.cloudinaryApiSecret)) {
+    console.warn('Warning: Cloudinary credentials are not set in production. Uploaded images will use ephemeral local storage.');
+  }
+
+  const server = app.listen(cfg.port, '0.0.0.0', () => {
+    console.log(`ReUseX listening on http://0.0.0.0:${cfg.port} (${cfg.nodeEnv}, AI=${cfg.aiMode}, serveFrontend=${cfg.serveFrontend})`);
   });
 
   const shutdown = async (signal: string) => {

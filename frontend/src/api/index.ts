@@ -1,8 +1,9 @@
 import axios from 'axios';
 import { useAuthStore } from '../store';
 
-export const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '');
-export const API_ORIGIN = API_BASE.replace(/\/api$/, '');
+const DEFAULT_API_BASE = import.meta.env.PROD ? '/api' : 'http://localhost:4000/api';
+export const API_BASE = (import.meta.env.VITE_API_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
+export const API_ORIGIN = API_BASE.startsWith('http') ? API_BASE.replace(/\/api$/, '') : '';
 
 function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
@@ -65,7 +66,7 @@ export const authApi = {
   institutions: () => api.get('/auth/institutions'),
   googleStartUrl: (redirect = '/app') => `${API_BASE}/auth/google/start?redirect=${encodeURIComponent(redirect)}`,
   googleToken: (credential: string) => api.post('/auth/google/token', { credential }),
-  linkLegacy: (password: string) => api.post('/auth/google/link-legacy', { password }),
+  linkLegacy: (password: string) => api.post('/auth/migrate-legacy', { password }),
   completeOnboarding: (data: Record<string, unknown>) => api.post('/auth/onboarding', data),
   logout: () => api.post('/auth/logout'),
   me: () => api.get('/auth/me'),
@@ -111,7 +112,7 @@ export const loanApi = {
   get: (id: string) => api.get(`/loans/${id}`),
   update: (id: string, action: string, notes?: string) => api.patch(`/loans/${id}`, { action, notes }),
   handover: (id: string, qrCode: string) => api.post(`/loans/${id}/handover`, { qr_code: qrCode }),
-  requestReturn: (id: string) => api.post(`/loans/${id}/request-return`),
+  requestReturn: (id: string) => api.post(`/loans/${id}/return-request`),
   return: (id: string, qrCode: string, note?: string) =>
     api.post(`/loans/${id}/return`, { qr_code: qrCode, condition_note: note }),
 };

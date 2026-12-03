@@ -18,7 +18,7 @@ import {
   verifyGoogleIdTokenCredential,
   verifySignedPayload,
 } from '../services/googleAuthService';
-import { createSession, revokeSession, setCsrfCookie } from '../services/sessionService';
+import { createSession, CSRF_COOKIE_NAME, revokeSession, setCsrfCookie } from '../services/sessionService';
 
 const router = Router();
 
@@ -574,8 +574,10 @@ router.post('/onboarding', authenticate, asyncHandler(async (req: AuthRequest, r
 
 // GET /api/auth/me — restores session & returns profile + membership state
 router.get('/me', authenticate, asyncHandler(async (req: AuthRequest, res: Response) => {
-  // Ensure CSRF cookie is present on refresh
-  setCsrfCookie(res);
+  // Ensure CSRF cookie is present on refresh without rotating an existing token
+  if (!req.cookies?.[CSRF_COOKIE_NAME]) {
+    setCsrfCookie(res);
+  }
 
   const result = await query(
     `SELECT u.id, u.email, u.name, u.role, u.department_id, d.name AS department_name,

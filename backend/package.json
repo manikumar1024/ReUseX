@@ -10,6 +10,7 @@
     "start": "node dist/index.js",
     "test": "jest --detectOpenHandles",
     "db:migrate": "node -r ts-node/register database/migrate.ts",
+    "db:migrate:prod": "node dist/config/migrate.js",
     "db:seed": "node -r ts-node/register database/seed.ts",
     "db:bootstrap-admin": "node -r ts-node/register src/scripts/bootstrapAdmin.ts"
   },

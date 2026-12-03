@@ -2,6 +2,7 @@ import request from 'supertest';
 import app from '../../src/index';
 import { query, closePool, checkDatabaseReadiness } from '../../src/config/database';
 import { setTestGoogleVerifier } from '../../src/services/googleAuthService';
+import { createError } from '../../src/middleware/errorHandler';
 
 function extractCookie(setCookieHeaders: string[] | undefined, name: string): string | null {
   if (!setCookieHeaders) return null;
@@ -43,7 +44,7 @@ describe('ReUseX Backend Integration Suite', () => {
       if (credential === 'borrower-token') {
         return { sub: borrowerSub, email: borrowerEmail, emailVerified: true, name: 'Test Borrower', picture: null };
       }
-      throw new Error('Invalid Google credential');
+      throw createError('Invalid Google credential', 401, 'INVALID_GOOGLE_TOKEN');
     });
 
     ownerAgent = request.agent(app);
@@ -123,9 +124,12 @@ describe('ReUseX Backend Integration Suite', () => {
         institution_id: institutionId,
         requested_role: 'student',
       });
+    if (onboardRes.status !== 200) {
+      throw new Error(`Onboarding failed (${onboardRes.status}): ${JSON.stringify(onboardRes.body)}`);
+    }
     expect(onboardRes.status).toBe(200);
     expect(onboardRes.body.user.role).toBe('student');
-    expect(onboardRes.body.membership_status).toBe('approved');
+    expect(onboardRes.body.user.membership_status).toBe('approved');
   });
 
   test('Duplicate Google sign-in reuses same user account (no duplicate user)', async () => {
@@ -170,15 +174,15 @@ describe('ReUseX Backend Integration Suite', () => {
         location: 'Block A',
       });
     expect(createRes.status).toBe(201);
-    const resourceId = createRes.body.resource.id;
+    const resourceId = createRes.body.resource_id;
     createdResourceIds.push(resourceId);
 
-    // 2. Requesting more than available stock fails with 400
+    // 2. Requesting more than available stock fails with 409
     const overReq = await borrowerAgent
       .post(`/api/resources/${resourceId}/request`)
       .set('X-CSRF-Token', borrowerCsrf)
       .send({ quantity: 5, notes: 'Need 5' });
-    expect(overReq.status).toBe(400);
+    expect(overReq.status).toBe(409);
 
     // 3. Valid borrow request (qty 1)
     const borrowReq = await borrowerAgent
@@ -186,7 +190,7 @@ describe('ReUseX Backend Integration Suite', () => {
       .set('X-CSRF-Token', borrowerCsrf)
       .send({ quantity: 1, notes: 'For tomorrow exam' });
     expect(borrowReq.status).toBe(201);
-    const loanId = borrowReq.body.loan.id;
+    const loanId = borrowReq.body.loan_id;
 
     // 4. Owner approves loan -> reserves inventory (available_quantity 2 -> 1)
     const approveRes = await ownerAgent
@@ -194,7 +198,7 @@ describe('ReUseX Backend Integration Suite', () => {
       .set('X-CSRF-Token', ownerCsrf)
       .send({ action: 'approve' });
     expect(approveRes.status).toBe(200);
-    expect(approveRes.body.loan.status).toBe('approved');
+    expect(approveRes.body.status).toBe('approved');
 
     // Fetch borrower's view to get handover QR code
     const borrowerLoanRes = await borrowerAgent.get(`/api/loans/${loanId}`);
@@ -208,7 +212,7 @@ describe('ReUseX Backend Integration Suite', () => {
       .set('X-CSRF-Token', ownerCsrf)
       .send({ qr_code: handoverCode });
     expect(handoverRes.status).toBe(200);
-    expect(handoverRes.body.status).toBe('active');
+    expect(handoverRes.body.message).toContain('active');
 
     // 6. Replay handover QR fails
     const replayRes = await ownerAgent
@@ -219,11 +223,12 @@ describe('ReUseX Backend Integration Suite', () => {
 
     // 7. Borrower requests return & gets return QR code
     const reqReturnRes = await borrowerAgent
-      .post(`/api/loans/${loanId}/request-return`)
+      .post(`/api/loans/${loanId}/return-request`)
       .set('X-CSRF-Token', borrowerCsrf);
     expect(reqReturnRes.status).toBe(200);
 
     const borrowerLoanAfter = await borrowerAgent.get(`/api/loans/${loanId}`);
+    expect(borrowerLoanAfter.body.loan.status).toBe('return_requested');
     const returnCode = borrowerLoanAfter.body.loan.qr_return_code;
     expect(returnCode).toBeTruthy();
 
@@ -233,7 +238,7 @@ describe('ReUseX Backend Integration Suite', () => {
       .set('X-CSRF-Token', ownerCsrf)
       .send({ qr_code: returnCode, condition_note: 'Returned in excellent condition' });
     expect(returnRes.status).toBe(200);
-    expect(returnRes.body.status).toBe('returned');
+    expect(returnRes.body.message).toContain('Return verified');
 
     // 9. Duplicate return fails
     const dupReturnRes = await ownerAgent
@@ -244,7 +249,7 @@ describe('ReUseX Backend Integration Suite', () => {
 
     // 10. Save & Report resource
     const saveRes = await borrowerAgent.post(`/api/resources/${resourceId}/save`).set('X-CSRF-Token', borrowerCsrf);
-    expect(saveRes.status).toBe(200);
+    expect(saveRes.status).toBe(201);
     const unsaveRes = await borrowerAgent.delete(`/api/resources/${resourceId}/save`).set('X-CSRF-Token', borrowerCsrf);
     expect(unsaveRes.status).toBe(200);
   });

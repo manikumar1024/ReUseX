@@ -1,0 +1,16 @@
+{
+  "name": "reusex",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ReUseX Campus Resource-Sharing & Sustainability Platform",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend ci --include=dev && npm --prefix backend run build",
+    "migrate": "npm --prefix backend run db:migrate:prod",
+    "start": "npm --prefix backend run db:migrate:prod && npm --prefix backend start",
+    "lint": "npm --prefix frontend run lint && npm --prefix backend run lint",
+    "test": "npm --prefix backend test"
+  }
+}

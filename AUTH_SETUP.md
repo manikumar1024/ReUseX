@@ -16,11 +16,10 @@ ReUseX uses **Google Identity Services (OpenID Connect)** and **OAuth 2.0 Author
    - Application type: **Web application**
    - **Authorized JavaScript origins**:
      - Local development: `http://localhost:5173`
-     - Production: `https://your-domain.com` (exact origin, no trailing slash)
+     - Production (Render single-origin): `https://your-app.onrender.com` (exact origin, no trailing slash)
    - **Authorized redirect URIs**:
      - Local development: `http://localhost:4000/api/auth/google/callback`
-     - Production (same-origin reverse proxy): `https://your-domain.com/api/auth/google/callback`
-     - Production (separate API domain): `https://api.your-domain.com/api/auth/google/callback`
+     - Production (Render single-origin): `https://your-app.onrender.com/api/auth/google/callback`
 4. Copy the **Client ID** and **Client Secret** into your backend environment variables:
    - `GOOGLE_CLIENT_ID`
    - `GOOGLE_CLIENT_SECRET`

@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ReUseX — AI-Powered Sustainable Reuse Platform | Project Submission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* ── ReUseX Design System (mirrors index.css exactly) ── */
+  :root {
+    --color-canvas:      #F7F7F4;
+    --color-surface:     #FFFFFF;
+    --color-surface-muted: #F0F2EE;
+    --color-brand:       #163C2A;
+    --color-accent:      #B7E35A;
+    --color-ink:         #17211B;
+    --color-ink-muted:   #66706A;
+    --color-ink-subtle:  #96A09A;
+    --color-border:      #E1E5DF;
+    --color-success:     #3D8055;
+    --color-warning:     #C58A32;
+    --color-danger:      #C94A4A;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 20px;
+    --shadow-sm: 0 1px 3px rgba(23,33,27,0.07), 0 1px 2px -1px rgba(23,33,27,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(23,33,27,0.07), 0 2px 4px -2px rgba(23,33,27,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 13px; }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    line-height: 1.6;
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ── Print & Page Setup ── */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  @media print {
+    html { font-size: 11px; }
+    .page { page-break-after: always; page-break-inside: avoid; }
+    .page:last-child { page-break-after: auto; }
+    .no-break { page-break-inside: avoid; }
+  }
+
+  /* ── Page Container ── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    background: var(--color-brand);
+    min-height: 297mm;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: relative;
+  }
+
+  .cover-grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(183,227,90,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(183,227,90,0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .cover-accent-blob {
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(183,227,90,0.18) 0%, transparent 70%);
+  }
+
+  .cover-accent-blob-2 {
+    position: absolute;
+    bottom: -80px;
+    left: -80px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(183,227,90,0.1) 0%, transparent 70%);
+  }
+
+  .cover-nav {
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+    border-bottom: 1px solid rgba(183,227,90,0.15);
+  }
+
+  .cover-logo {
+    width: 28px;
+    height: 28px;
+    background: var(--color-accent);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--color-brand);
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  .cover-wordmark {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.3px;
+  }
+
+  .cover-badge {
+    margin-left: auto;
+    background: rgba(183,227,90,0.15);
+    border: 1px solid rgba(183,227,90,0.3);
+    color: var(--color-accent);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+  }
+
+  .cover-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 48px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(183,227,90,0.8);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .cover-eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    display: inline-block;
+  }
+
+  .cover-title {
+    font-size: 56px;
+    font-weight: 800;
+    color: white;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+  }
+
+  .cover-title span {
+    color: var(--color-accent);
+  }
+
+  .cover-subtitle {
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: -0.2px;
+    margin-bottom: 40px;
+  }
+
+  .cover-tagline {
+    font-size: 14px;
+    font-style: italic;
+    color: rgba(255,255,255,0.4);
+    border-left: 2px solid var(--color-accent);
+    padding-left: 16px;
+    margin-bottom: 56px;
+  }
+
+  .cover-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 64px;
+  }
+
+  .cover-chip {
+    background: rgba(183,227,90,0.1);
+    border: 1px solid rgba(183,227,90,0.25);
+    color: rgba(255,255,255,0.7);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 99px;
+  }
+
+  .cover-divider {
+    width: 48px;
+    height: 2px;
+    background: var(--color-accent);
+    margin-bottom: 24px;
+    border-radius: 2px;
+  }
+
+  .cover-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .cover-meta-item label {
+    font-size: 9px;
+    font-weight: 600;
+    color: rgba(183,227,90,0.6);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .cover-meta-item .value {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .cover-footer {
+    padding: 20px 48px;
+    border-top: 1px solid rgba(183,227,90,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-footer-left {
+    font-size: 9px;
+    color: rgba(255,255,255,0.3);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .cover-footer-right {
+    font-size: 9px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ── Inner Page Styles ── */
+  .inner-page {
+    background: var(--color-canvas);
+    min-height: 297mm;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top header bar on inner pages */
+  .page-topbar {
+    background: white;
+    border-bottom: 1px solid var(--color-border);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .page-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-logo {
+    width: 20px;
+    height: 20px;
+    background: var(--color-brand);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7px;
+    font-weight: 800;
+    color: var(--color-accent);
+  }
+
+  .mini-wordmark {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-ink);
+    letter-spacing: -0.2px;
+  }
+
+  .page-topbar-section {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .page-topbar-num {
+    font-size: 10px;
+    color: var(--color-ink-subtle);
+    font-weight: 500;
+  }
+
+  /* Main content area */
+  .page-content {
+    flex: 1;
+    padding: 32px 40px;
+  }
+
+  /* Section header */
+  .section-eyebrow {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--color-success);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .section-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--color-brand);
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .section-sub {
+    font-size: 12px;
+    color: var(--color-ink-muted);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .section-divider {
+    width: 36px;
+    height: 3px;
+    background: var(--color-accent);
+    border-radius: 2px;
+    margin-bottom: 28px;
+  }
+
+  /* Cards */
+  .card {
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    padding: 20px;
+  }
+
+  .card-muted {
+    background: var(--color-surface-muted);
+    border: 1px solid rgba(225,229,223,0.6);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+  }
+
+  .card-brand {
+    background: var(--color-brand);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    color: white;
+  }
+
+  .card-accent {
+    background: linear-gradient(135deg, #163C2A 0%, #2D6A4F 100%);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    color: white;
+  }
+
+  /* Grid layouts */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+
+  /* Badges / Pills */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-green  { background: rgba(61,128,85,0.1); color: var(--color-success); }
+  .badge-brand  { background: rgba(22,60,42,0.1); color: var(--color-brand); }
+  .badge-accent { background: rgba(183,227,90,0.25); color: #1a4a2e; }
+  .badge-amber  { background: rgba(197,138,50,0.1); color: var(--color-warning); }
+  .badge-blue   { background: rgba(59,130,246,0.1); color: #1d4ed8; }
+
+  /* Status tags */
+  .tag-implemented { background: rgba(61,128,85,0.12); color: #2D6A4F; border: 1px solid rgba(61,128,85,0.2); font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .tag-planned     { background: rgba(197,138,50,0.1); color: #92610d; border: 1px solid rgba(197,138,50,0.2); font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .flow-box {
+    background: white;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 8px 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-brand);
+    text-align: center;
+    min-width: 200px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .flow-box-accent {
+    background: var(--color-accent);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 8px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-brand);
+    text-align: center;
+    min-width: 200px;
+  }
+
+  .flow-box-brand {
+    background: var(--color-brand);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 8px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    text-align: center;
+    min-width: 200px;
+  }
+
+  .flow-arrow {
+    width: 1.5px;
+    height: 20px;
+    background: var(--color-border);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flow-arrow::after {
+    content: '▼';
+    position: absolute;
+    bottom: -2px;
+    font-size: 8px;
+    color: var(--color-ink-subtle);
+  }
+
+  /* Feature grid */
+  .feature-card {
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .feature-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .feature-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-brand);
+    margin-bottom: 4px;
+  }
+
+  .feature-desc {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+
+  /* SDG cards */
+  .sdg-card {
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    border: 2px solid;
+  }
+
+  /* User ecosystem */
+  .user-pill {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .user-pill-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .user-pill-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-brand);
+    margin-bottom: 2px;
+  }
+
+  .user-pill-desc {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+  }
+
+  /* AI component cards */
+  .ai-card {
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-brand), var(--color-accent));
+  }
+
+  .ai-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-brand);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-card-desc {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+
+  .ai-num {
+    width: 18px;
+    height: 18px;
+    background: var(--color-brand);
+    color: var(--color-accent);
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Architecture layer */
+  .arch-layer {
+    margin-bottom: 16px;
+  }
+
+  .arch-layer-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .layer-frontend { background: #EFF6FF; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .layer-backend  { background: rgba(22,60,42,0.07); color: var(--color-brand); border: 1px solid rgba(22,60,42,0.2); }
+  .layer-ai       { background: rgba(183,227,90,0.2); color: #1a4a2e; border: 1px solid rgba(183,227,90,0.4); }
+  .layer-data     { background: #F5F3FF; color: #6d28d9; border: 1px solid #ddd6fe; }
+  .layer-infra    { background: #FFF7ED; color: #c2410c; border: 1px solid #fed7aa; }
+
+  .arch-nodes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .arch-node {
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+  }
+
+  .arch-node-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-brand);
+    margin-bottom: 2px;
+  }
+
+  .arch-node-sub {
+    font-size: 9px;
+    color: var(--color-ink-subtle);
+    margin-bottom: 6px;
+  }
+
+  .arch-node-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .tech-pill {
+    font-size: 8px;
+    background: var(--color-surface-muted);
+    color: var(--color-ink-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+
+  /* RAI (Responsible AI) principles */
+  .rai-item {
+    display: flex;
+    gap: 10px;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rai-icon {
+    width: 28px;
+    height: 28px;
+    background: rgba(22,60,42,0.07);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .rai-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-brand);
+    margin-bottom: 2px;
+  }
+
+  .rai-desc {
+    font-size: 9px;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+
+  /* Timeline roadmap */
+  .timeline {
+    position: relative;
+    padding-left: 24px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--color-brand), var(--color-accent));
+    border-radius: 2px;
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -21px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-brand);
+    border: 2px solid var(--color-accent);
+  }
+
+  .timeline-phase {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--color-success);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+
+  .timeline-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-brand);
+    margin-bottom: 3px;
+  }
+
+  .timeline-desc {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+
+  /* Impact comparison */
+  .before-after {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .ba-panel {
+    border-radius: var(--radius-xl);
+    padding: 20px;
+  }
+
+  .ba-panel-before {
+    background: #FEF2F2;
+    border: 1px solid #fecaca;
+  }
+
+  .ba-panel-after {
+    background: #F0FDF4;
+    border: 1px solid #bbf7d0;
+  }
+
+  .ba-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+
+  .ba-title-before { color: #dc2626; }
+  .ba-title-after  { color: #16a34a; }
+
+  .ba-arrow-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--color-brand);
+    padding-top: 40px;
+  }
+
+  .ba-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ba-dot-red  { width: 6px; height: 6px; border-radius: 50%; background: #dc2626; flex-shrink: 0; margin-top: 5px; }
+  .ba-dot-green { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; flex-shrink: 0; margin-top: 5px; }
+
+  .ba-text {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+  }
+
+  /* Prompt workflow */
+  .prompt-flow {
+    background: var(--color-brand);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    color: white;
+  }
+
+  .prompt-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+
+  .prompt-num {
+    width: 22px;
+    height: 22px;
+    background: var(--color-accent);
+    color: var(--color-brand);
+    border-radius: var(--radius-sm);
+    font-size: 9px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .prompt-step-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 2px;
+  }
+
+  .prompt-step-desc {
+    font-size: 9px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.6;
+  }
+
+  .prompt-connector {
+    width: 1px;
+    height: 12px;
+    background: rgba(183,227,90,0.3);
+    margin-left: 10px;
+    margin-bottom: 2px;
+  }
+
+  /* Scenario */
+  .scenario-step {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .scenario-step:last-child { border-bottom: none; }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-brand);
+    color: var(--color-accent);
+    font-size: 10px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-content {}
+
+  .step-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-brand);
+    margin-bottom: 2px;
+  }
+
+  .step-desc {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+  }
+
+  /* Matching weight bars */
+  .weight-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .weight-label {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    min-width: 160px;
+  }
+
+  .weight-track {
+    flex: 1;
+    height: 8px;
+    background: var(--color-surface-muted);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .weight-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--color-brand), var(--color-accent));
+  }
+
+  .weight-pct {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-brand);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  /* Final page */
+  .final-page {
+    background: var(--color-brand);
+    min-height: 297mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .final-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(183,227,90,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(183,227,90,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .final-content {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    padding: 40px;
+  }
+
+  /* Data flow box */
+  .data-flow-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .data-flow-section {}
+
+  .data-flow-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-brand);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .data-flow-step {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+
+  .dfs-num {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    color: var(--color-brand);
+    font-size: 8px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .dfs-text {
+    font-size: 9.5px;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+  }
+
+  /* RAG diagram */
+  .rag-pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 12px 0;
+  }
+
+  .rag-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+  }
+
+  .rag-box {
+    background: var(--color-brand);
+    color: white;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    width: 80px;
+  }
+
+  .rag-box-accent {
+    background: var(--color-accent);
+    color: var(--color-brand);
+    font-size: 8px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    width: 80px;
+  }
+
+  .rag-arrow {
+    color: var(--color-ink-subtle);
+    font-size: 14px;
+    margin: 0 4px;
+    line-height: 1;
+    align-self: center;
+    flex-shrink: 0;
+  }
+
+  /* Screenshot mockup */
+  .screen-mockup {
+    background: white;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .screen-bar {
+    background: var(--color-brand);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .screen-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .screen-url {
+    font-size: 8px;
+    color: rgba(255,255,255,0.5);
+    flex: 1;
+    text-align: center;
+    font-family: monospace;
+  }
+
+  .screen-body {
+    padding: 14px;
+    background: var(--color-canvas);
+  }
+
+  /* Misc utils */
+  .text-brand  { color: var(--color-brand); }
+  .text-accent { color: #4d8020; }
+  .text-muted  { color: var(--color-ink-muted); }
+  .text-subtle { color: var(--color-ink-subtle); }
+  .font-bold   { font-weight: 700; }
+  .font-semibold { font-weight: 600; }
+  .mt-2  { margin-top: 8px; }
+  .mt-4  { margin-top: 16px; }
+  .mt-6  { margin-top: 24px; }
+  .mb-2  { margin-bottom: 8px; }
+  .mb-4  { margin-bottom: 16px; }
+  .gap-2 { gap: 8px; }
+
+  hr.thin {
+    border: none;
+    border-top: 1px solid var(--color-border);
+    margin: 20px 0;
+  }
+
+  p { font-size: 11.5px; color: var(--color-ink-muted); line-height: 1.75; margin-bottom: 12px; }
+
+  ul.styled {
+    padding-left: 16px;
+    margin-bottom: 12px;
+  }
+
+  ul.styled li {
+    font-size: 11px;
+    color: var(--color-ink-muted);
+    line-height: 1.7;
+    margin-bottom: 3px;
+  }
+
+  ul.styled li::marker { color: var(--color-accent); }
+
+  .stat-big {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--color-brand);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    font-weight: 500;
+  }
+
+  .note-box {
+    background: rgba(183,227,90,0.12);
+    border: 1px solid rgba(183,227,90,0.35);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    font-size: 10px;
+    color: #2d5a1b;
+    line-height: 1.6;
+  }
+
+  .warn-box {
+    background: rgba(197,138,50,0.08);
+    border: 1px solid rgba(197,138,50,0.25);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    font-size: 10px;
+    color: #7a4e00;
+    line-height: 1.6;
+  }
+
+  .impact-category {
+    border-radius: var(--radius-lg);
+    padding: 16px;
+  }
+
+  .impact-cat-title {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .impact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .impact-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .impact-text {
+    font-size: 10px;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+  }
+
+  /* page-footer on inner pages */
+  .page-footer {
+    padding: 12px 40px;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    background: white;
+  }
+
+  .page-footer-text {
+    font-size: 8px;
+    color: var(--color-ink-subtle);
+  }
+
+  .page-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    color: var(--color-ink-subtle);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 1 — COVER
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="cover">
+    <div class="cover-grid-overlay"></div>
+    <div class="cover-accent-blob"></div>
+    <div class="cover-accent-blob-2"></div>
+
+    <!-- Nav bar -->
+    <div class="cover-nav">
+      <div class="cover-logo">RX</div>
+      <span class="cover-wordmark">ReUseX</span>
+      <div class="cover-badge">AI · SUSTAINABILITY · CAMPUS</div>
+    </div>
+
+    <!-- Hero body -->
+    <div class="cover-body">
+      <div class="cover-eyebrow">
+        <span class="cover-eyebrow-dot"></span>
+        AI-Powered Campus Resource Reuse Platform
+      </div>
+
+      <div class="cover-title">Reuse<span>X</span></div>
+      <div class="cover-subtitle">AI-Powered Sustainable Reuse Platform</div>
+
+      <div class="cover-tagline">
+        "Turning Unused Resources Into Meaningful Reuse."
+      </div>
+
+      <div class="cover-chips">
+        <span class="cover-chip">🤖 Semantic AI Matching</span>
+        <span class="cover-chip">📚 RAG Knowledge Base</span>
+        <span class="cover-chip">🌱 Sustainability Analytics</span>
+        <span class="cover-chip">🔄 Circular Economy</span>
+        <span class="cover-chip">⚡ IBM Granite LLM</span>
+        <span class="cover-chip">📦 Borrow / Return Workflow</span>
+        <span class="cover-chip">🛡️ Responsible AI</span>
+        <span class="cover-chip">🏛️ Campus-Scale Platform</span>
+      </div>
+
+      <div class="cover-divider"></div>
+
+      <div class="cover-meta">
+        <div class="cover-meta-item">
+          <label>Student</label>
+          <div class="value">B.S.V.N.S. MANI KUMAR</div>
+        </div>
+        <div class="cover-meta-item">
+          <label>Institution</label>
+          <div class="value">CMR Institute of Technology, Hyderabad</div>
+        </div>
+        <div class="cover-meta-item">
+          <label>Project Category</label>
+          <div class="value">AI + Sustainability Platform</div>
+        </div>
+        <div class="cover-meta-item">
+          <label>Platform</label>
+          <div class="value">Web Application (React + Node.js + PostgreSQL)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="cover-footer">
+      <div class="cover-footer-left">ACADEMIC PROJECT SUBMISSION · 2025–26</div>
+      <div class="cover-footer-right">ReUseX · CMR Institute of Technology · Hyderabad</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 2 — PROJECT DESCRIPTION & TITLE
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 01 — Project Overview</div>
+      <div class="page-topbar-num">2</div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Section 1: Project Description -->
+      <div class="section-eyebrow">01 · Project Description</div>
+      <div class="section-title">What is ReUseX?</div>
+      <div class="section-divider"></div>
+
+      <p>
+        <strong style="color: var(--color-brand);">ReUseX</strong> (originally built as <em>AI CampusLoop</em>) is an intelligent circular-economy web platform designed for college campuses. It uses <strong>Artificial Intelligence, semantic vector search, and Retrieval-Augmented Generation (RAG)</strong> to connect people who have unused or underutilized resources with peers, students, departments, and organizations who need them — eliminating the need for unnecessary new purchases.
+      </p>
+
+      <p>
+        The platform addresses a real and overlooked problem: on any large campus, countless valuable resources — electronics, lab equipment, books, tools, components — sit unused in labs, departments, and student rooms. Meanwhile, others are purchasing the same items. ReUseX creates a <strong>structured, intelligent, AI-assisted digital marketplace for reuse</strong> within the campus ecosystem.
+      </p>
+
+      <div class="grid-3 mt-4" style="margin-bottom: 24px;">
+        <div class="card" style="text-align: center; padding: 16px;">
+          <div style="font-size: 24px; margin-bottom: 8px;">🔍</div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 4px;">Discover</div>
+          <div style="font-size: 10px; color: var(--color-ink-muted);">Search campus resources using natural language — AI understands intent, not just keywords.</div>
+        </div>
+        <div class="card" style="text-align: center; padding: 16px;">
+          <div style="font-size: 24px; margin-bottom: 8px;">🔄</div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 4px;">Borrow</div>
+          <div style="font-size: 10px; color: var(--color-ink-muted);">Request, approve, and QR-verify handover in a structured peer-to-peer loan workflow.</div>
+        </div>
+        <div class="card" style="text-align: center; padding: 16px;">
+          <div style="font-size: 24px; margin-bottom: 8px;">📊</div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 4px;">Track Impact</div>
+          <div style="font-size: 10px; color: var(--color-ink-muted);">Monitor estimated money saved, CO₂ avoided, and campus circularity score — all clearly labeled as estimates.</div>
+        </div>
+      </div>
+
+      <hr class="thin" />
+
+      <!-- Section 2: Project Title -->
+      <div class="section-eyebrow" style="margin-top: 16px;">02 · Project Title</div>
+      <div class="section-title">ReUseX — AI-Powered Sustainable Reuse Platform</div>
+      <div class="section-divider"></div>
+
+      <div class="grid-2">
+        <div>
+          <p>The name <strong style="color: var(--color-brand);">ReUseX</strong> encapsulates two core ideas:</p>
+          <ul class="styled">
+            <li><strong>ReUse</strong> — the circular economy principle of extending the useful life of products and resources.</li>
+            <li><strong>X</strong> — the amplification that Artificial Intelligence provides: intelligent discovery, semantic matching, and automated insight.</li>
+          </ul>
+          <p>Together, "ReUseX" communicates a platform that doesn't just list items — it <em>intelligently connects</em> unused resources with genuine needs, using AI as its core differentiator.</p>
+        </div>
+        <div>
+          <div class="card-brand">
+            <div style="font-size: 9px; font-weight: 700; color: rgba(183,227,90,0.7); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;">Platform Objective</div>
+            <div style="font-size: 13px; font-weight: 600; color: white; line-height: 1.6; margin-bottom: 16px;">
+              "Don't buy what your campus already has."
+            </div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.6); line-height: 1.7;">
+              ReUseX demonstrates how AI and digital infrastructure can turn resource fragmentation into a campus-wide circular resource network — making idle resources visible, discoverable, and reusable.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand">
+        <div class="mini-logo">RX</div>
+        ReUseX Project Submission
+      </div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 2</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 3 — STUDENT INFO & SDG ALIGNMENT
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 03 — Student Info & SDG Alignment</div>
+      <div class="page-topbar-num">3</div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Section 3: Student Information -->
+      <div class="section-eyebrow">03 · Student Information</div>
+      <div class="section-title">Project Submitted By</div>
+      <div class="section-divider"></div>
+
+      <div class="card" style="margin-bottom: 28px; padding: 24px;">
+        <div class="grid-2">
+          <div>
+            <div style="font-size: 9px; font-weight: 700; color: var(--color-ink-subtle); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">Student Name</div>
+            <div style="font-size: 18px; font-weight: 800; color: var(--color-brand); letter-spacing: -0.5px; margin-bottom: 16px;">B.S.V.N.S. MANI KUMAR</div>
+
+            <div style="font-size: 9px; font-weight: 700; color: var(--color-ink-subtle); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">Institution</div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--color-brand); margin-bottom: 16px;">CMR Institute of Technology, Hyderabad</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; font-weight: 700; color: var(--color-ink-subtle); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">Project Category</div>
+            <div style="font-size: 13px; font-weight: 600; color: var(--color-ink); margin-bottom: 16px;">AI-Powered Sustainability Platform</div>
+
+            <div style="font-size: 9px; font-weight: 700; color: var(--color-ink-subtle); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">Technology Domain</div>
+            <div style="font-size: 13px; font-weight: 600; color: var(--color-ink); margin-bottom: 4px;">Artificial Intelligence · Web Platform · Circular Economy</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+              <span class="badge badge-green">Implemented</span>
+              <span class="badge badge-brand">Full-Stack</span>
+              <span class="badge badge-accent">AI-Driven</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="thin" />
+
+      <!-- Section 4: SDG Alignment -->
+      <div class="section-eyebrow" style="margin-top: 20px;">04 · SDG Alignment</div>
+      <div class="section-title">Sustainable Development Goals</div>
+      <div class="section-divider"></div>
+
+      <div class="grid-3" style="margin-bottom: 12px;">
+
+        <!-- SDG 12 -->
+        <div class="sdg-card" style="background: #FFF9F0; border-color: #F59E0B;">
+          <div style="font-size: 20px; margin-bottom: 8px;">♻️</div>
+          <div style="font-size: 9px; font-weight: 700; color: #B45309; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">SDG 12</div>
+          <div style="font-size: 13px; font-weight: 800; color: #92400E; margin-bottom: 8px; letter-spacing: -0.3px;">Responsible Consumption & Production</div>
+          <div style="font-size: 9px; font-weight: 600; color: #B45309; background: rgba(245,158,11,0.1); border-radius: 4px; padding: 2px 6px; display: inline-block; margin-bottom: 8px;">Direct Alignment</div>
+          <div style="font-size: 10px; color: #78350F; line-height: 1.6;">
+            ReUseX directly enables sustainable consumption by extending resource lifecycles, reducing unnecessary purchases, and creating a circular campus resource economy. Every successful borrow is a purchase prevented.
+          </div>
+        </div>
+
+        <!-- SDG 11 -->
+        <div class="sdg-card" style="background: #EFF6FF; border-color: #3B82F6;">
+          <div style="font-size: 20px; margin-bottom: 8px;">🏙️</div>
+          <div style="font-size: 9px; font-weight: 700; color: #1D4ED8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">SDG 11</div>
+          <div style="font-size: 13px; font-weight: 800; color: #1E3A8A; margin-bottom: 8px; letter-spacing: -0.3px;">Sustainable Cities & Communities</div>
+          <div style="font-size: 9px; font-weight: 600; color: #1D4ED8; background: rgba(59,130,246,0.1); border-radius: 4px; padding: 2px 6px; display: inline-block; margin-bottom: 8px;">Contributory Alignment</div>
+          <div style="font-size: 10px; color: #1E3A8A; line-height: 1.6;">
+            Campus communities are microcosms of cities. ReUseX builds resource-sharing culture, reduces waste at the community level, and models behaviours that can scale to broader urban sustainability practices.
+          </div>
+        </div>
+
+        <!-- SDG 13 -->
+        <div class="sdg-card" style="background: #F0FDF4; border-color: #22C55E;">
+          <div style="font-size: 20px; margin-bottom: 8px;">🌿</div>
+          <div style="font-size: 9px; font-weight: 700; color: #15803D; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">SDG 13</div>
+          <div style="font-size: 13px; font-weight: 800; color: #14532D; margin-bottom: 8px; letter-spacing: -0.3px;">Climate Action</div>
+          <div style="font-size: 9px; font-weight: 600; color: #15803D; background: rgba(34,197,94,0.1); border-radius: 4px; padding: 2px 6px; display: inline-block; margin-bottom: 8px;">Potential Contribution</div>
+          <div style="font-size: 10px; color: #14532D; line-height: 1.6;">
+            Resource reuse can reduce the demand for new product manufacturing, potentially lowering associated emissions. ReUseX estimates CO₂ avoided — clearly labeled as estimates — to raise awareness of this connection.
+          </div>
+        </div>
+
+      </div>
+
+      <div class="warn-box">
+        <strong>Transparency Note:</strong> SDG 12 alignment is direct and substantiated by the platform's core reuse functionality. SDG 11 and SDG 13 contributions are potential and contributory — they depend on adoption scale and cannot be measured directly by this platform alone. Impact figures displayed by ReUseX are clearly labeled as estimates throughout.
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 3</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 4 — PROBLEM STATEMENT
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 05 — Problem Statement</div>
+      <div class="page-topbar-num">4</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-eyebrow">05 · Problem Statement</div>
+      <div class="section-title">The Resource Visibility Gap</div>
+      <div class="section-divider"></div>
+
+      <p>Campus resources are fragmented. One department may possess unused equipment while another department purchases the identical item. Students and faculty routinely buy textbooks, electronics, and tools that already exist somewhere on campus. Existing discovery methods — WhatsApp groups, spreadsheets, informal emails — are disconnected, inefficient, and unscalable.</p>
+
+      <div class="note-box" style="margin-bottom: 20px;">
+        <strong>Core insight from the ReUseX README:</strong> "The problem is not resource scarcity. The problem is lack of intelligent visibility."
+      </div>
+
+      <!-- Problem visualization side-by-side -->
+      <div class="grid-2" style="margin-bottom: 20px;">
+
+        <!-- Without ReUseX -->
+        <div style="background: #FEF2F2; border: 1.5px solid #FECACA; border-radius: 16px; padding: 20px;">
+          <div style="font-size: 10px; font-weight: 800; color: #DC2626; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; display: flex; align-items: center; gap: 6px;">
+            <span>❌</span> WITHOUT REUSEX
+          </div>
+          <div class="flow" style="gap: 2px;">
+            <div class="flow-box" style="background: #FEE2E2; border-color: #FCA5A5; color: #DC2626; min-width: 160px;">Unused Resource</div>
+            <div class="flow-arrow" style="background: #FCA5A5;"></div>
+            <div class="flow-box" style="background: #FEE2E2; border-color: #FCA5A5; color: #9B1C1C; min-width: 160px;">Poor Visibility</div>
+            <div class="flow-arrow" style="background: #FCA5A5;"></div>
+            <div class="flow-box" style="background: #FEE2E2; border-color: #FCA5A5; color: #9B1C1C; min-width: 160px;">No Suitable Match</div>
+            <div class="flow-arrow" style="background: #FCA5A5;"></div>
+            <div class="flow-box" style="background: #FEE2E2; border-color: #FCA5A5; color: #9B1C1C; min-width: 160px;">Duplicate Purchase</div>
+            <div class="flow-arrow" style="background: #FCA5A5;"></div>
+            <div style="background: #DC2626; border-radius: 8px; padding: 8px 20px; color: white; font-size: 11px; font-weight: 700; text-align: center; min-width: 160px;">Resource Wasted / Idle</div>
+          </div>
+        </div>
+
+        <!-- With ReUseX -->
+        <div style="background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 16px; padding: 20px;">
+          <div style="font-size: 10px; font-weight: 800; color: #16A34A; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; display: flex; align-items: center; gap: 6px;">
+            <span>✅</span> WITH REUSEX
+          </div>
+          <div class="flow" style="gap: 2px;">
+            <div class="flow-box" style="min-width: 160px;">Unused Resource</div>
+            <div class="flow-arrow"></div>
+            <div class="flow-box" style="min-width: 160px;">Digital Listing</div>
+            <div class="flow-arrow"></div>
+            <div class="flow-box" style="min-width: 160px;">AI Semantic Matching</div>
+            <div class="flow-arrow"></div>
+            <div class="flow-box" style="min-width: 160px;">QR-Verified Handover</div>
+            <div class="flow-arrow"></div>
+            <div class="flow-box-accent" style="min-width: 160px;">✅ Resource Reused</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Problem pain points -->
+      <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 12px;">Pain Points ReUseX Addresses</div>
+      <div class="grid-3">
+        <div class="rai-item">
+          <div class="rai-icon">🔍</div>
+          <div>
+            <div class="rai-title">Poor Visibility</div>
+            <div class="rai-desc">Unused items are invisible to the campus community. No structured catalog exists.</div>
+          </div>
+        </div>
+        <div class="rai-item">
+          <div class="rai-icon">🔗</div>
+          <div>
+            <div class="rai-title">No Intelligent Matching</div>
+            <div class="rai-desc">Manual, keyword-based searches miss semantically compatible resources.</div>
+          </div>
+        </div>
+        <div class="rai-item">
+          <div class="rai-icon">🛒</div>
+          <div>
+            <div class="rai-title">Duplicate Purchases</div>
+            <div class="rai-desc">Departments buy items that already exist elsewhere on campus, wasting budget.</div>
+          </div>
+        </div>
+        <div class="rai-item">
+          <div class="rai-icon">📋</div>
+          <div>
+            <div class="rai-title">Unstructured Descriptions</div>
+            <div class="rai-desc">No standard format for describing available or needed items.</div>
+          </div>
+        </div>
+        <div class="rai-item">
+          <div class="rai-icon">🔒</div>
+          <div>
+            <div class="rai-title">No Trust Mechanism</div>
+            <div class="rai-desc">No QR verification, review, or reputation system for resource exchanges.</div>
+          </div>
+        </div>
+        <div class="rai-item">
+          <div class="rai-icon">📊</div>
+          <div>
+            <div class="rai-title">No Impact Tracking</div>
+            <div class="rai-desc">Environmental and financial benefits of reuse are invisible and unmeasured.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 4</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 5 — AI SOLUTION OVERVIEW
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 06 — AI Solution Overview</div>
+      <div class="page-topbar-num">5</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-eyebrow">06 · AI Solution Overview</div>
+      <div class="section-title">How AI Powers ReUseX</div>
+      <div class="section-divider"></div>
+
+      <p>ReUseX implements a multi-capability AI layer using <strong>IBM Granite (via watsonx.ai)</strong> as its primary language model, with a deterministic <strong>Mock AI provider</strong> for demo/development mode. The AI is not a single feature — it is woven throughout the entire resource lifecycle.</p>
+
+      <!-- AI provider banner -->
+      <div style="background: linear-gradient(135deg, #163C2A 0%, #2D6A4F 100%); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <div style="font-size: 9px; font-weight: 700; color: rgba(183,227,90,0.7); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px;">AI Provider Architecture</div>
+          <div style="font-size: 13px; font-weight: 700; color: white;">Provider abstraction: IBM Granite (Primary) · Mock AI (Demo mode)</div>
+        </div>
+        <div style="font-size: 9px; color: rgba(255,255,255,0.5); text-align: right; line-height: 1.8;">
+          IBM Granite 3.x · watsonx.ai<br/>pgvector embeddings · 768-dim
+        </div>
+      </div>
+
+      <!-- AI capabilities grid -->
+      <div class="grid-2" style="margin-bottom: 16px;">
+
+        <div class="ai-card">
+          <div class="ai-card-title"><span class="ai-num">01</span> AI Requirement Extraction</div>
+          <div class="ai-card-desc">
+            When a user types a natural language need (e.g., "I need a Wi-Fi microcontroller for an IoT project for 10 days"), the AI extracts structured JSON: <strong>item category, specifications, required duration, quantity, purpose</strong> — enabling precise semantic matching.
+          </div>
+          <div style="margin-top: 8px; font-size: 9px; color: var(--color-success); font-weight: 600; display: flex; align-items: center; gap: 4px;">✓ Implemented · PostNeedPage → aiApi.extractRequirement()</div>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-card-title"><span class="ai-num">02</span> AI Resource Classification</div>
+          <div class="ai-card-desc">
+            When a user lists a resource, they can describe it in plain text or upload an image. AI classifies the item: <strong>category, resource_type, condition, suggested title</strong> — auto-filling the listing form and reducing manual effort.
+          </div>
+          <div style="margin-top: 8px; font-size: 9px; color: var(--color-success); font-weight: 600;">✓ Implemented · ShareResourcePage → aiApi.classifyResource()</div>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-card-title"><span class="ai-num">03</span> Hybrid Semantic Matching Engine</div>
+          <div class="ai-card-desc">
+            The matching engine combines <strong>semantic similarity (35%) via pgvector cosine similarity</strong> with structured constraints: availability (20%), timing (15%), location (10%), condition (10%), owner reliability (5%), sustainability value (5%). Every match includes a human-readable explanation.
+          </div>
+          <div style="margin-top: 8px; font-size: 9px; color: var(--color-success); font-weight: 600;">✓ Implemented · backend/src/services/matching</div>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-card-title"><span class="ai-num">04</span> AI Project Component Planner</div>
+          <div class="ai-card-desc">
+            Users describe a project (e.g., "Smart irrigation system with IoT sensors"). AI generates a <strong>Bill of Materials</strong> with specific components, then immediately searches the campus resource catalog to find which components are already available to borrow.
+          </div>
+          <div style="margin-top: 8px; font-size: 9px; color: var(--color-success); font-weight: 600;">✓ Implemented · ProjectPlannerPage → aiApi.projectPlan()</div>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-card-title"><span class="ai-num">05</span> RAG Knowledge Base</div>
+          <div class="ai-card-desc">
+            Campus policy documents are chunked, embedded, and stored in <strong>pgvector</strong>. When users ask policy questions, the system retrieves semantically relevant document chunks and uses the LLM to generate grounded, cited answers — never guessing.
+          </div>
+          <div style="margin-top: 8px; font-size: 9px; color: var(--color-success); font-weight: 600;">✓ Implemented · KnowledgePage → ragApi.query()</div>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-card-title"><span class="ai-num">06</span> AI Purchase Check</div>
+          <div class="ai-card-desc">
+            Before raising a purchase request, users can check if the campus already has a suitable resource available to borrow. AI semantically compares the requested item against the catalog — preventing unnecessary procurement.
+          </div>
+          <div style="margin-top: 8px; font-size: 9px; color: var(--color-success); font-weight: 600;">✓ Implemented · PurchaseCheckPage → purchaseApi.check()</div>
+        </div>
+
+      </div>
+
+      <!-- Matching weights -->
+      <div class="card" style="padding: 16px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 12px;">🎯 Hybrid Matching Weight Breakdown (Configurable)</div>
+        <div class="weight-bar"><div class="weight-label">Functional Compatibility (Semantic)</div><div class="weight-track"><div class="weight-fill" style="width: 35%;"></div></div><div class="weight-pct">35%</div></div>
+        <div class="weight-bar"><div class="weight-label">Availability</div><div class="weight-track"><div class="weight-fill" style="width: 20%;"></div></div><div class="weight-pct">20%</div></div>
+        <div class="weight-bar"><div class="weight-label">Timing Compatibility</div><div class="weight-track"><div class="weight-fill" style="width: 15%;"></div></div><div class="weight-pct">15%</div></div>
+        <div class="weight-bar"><div class="weight-label">Location Proximity</div><div class="weight-track"><div class="weight-fill" style="width: 10%;"></div></div><div class="weight-pct">10%</div></div>
+        <div class="weight-bar"><div class="weight-label">Item Condition</div><div class="weight-track"><div class="weight-fill" style="width: 10%;"></div></div><div class="weight-pct">10%</div></div>
+        <div class="weight-bar"><div class="weight-label">Owner Reliability</div><div class="weight-track"><div class="weight-fill" style="width: 5%;"></div></div><div class="weight-pct">5%</div></div>
+        <div class="weight-bar"><div class="weight-label">Sustainability Value</div><div class="weight-track"><div class="weight-fill" style="width: 5%;"></div></div><div class="weight-pct">5%</div></div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 5</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 6 — SYSTEM WORKFLOW & PROMPT WORKFLOW
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 09 — System Workflow & Prompt Pipeline</div>
+      <div class="page-topbar-num">6</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-eyebrow">09 · System Workflow</div>
+      <div class="section-title">End-to-End Platform Flow</div>
+      <div class="section-divider"></div>
+
+      <!-- Main platform flow -->
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <!-- Resource Match Flow -->
+        <div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 12px; display: flex; gap: 6px; align-items: center;">🎯 Resource Match Flow</div>
+          <div class="data-flow-step">
+            <div class="dfs-num">1</div>
+            <div class="dfs-text"><strong>User posts a need</strong> in natural language (e.g., "Wi-Fi microcontroller for IoT project, 10 days")</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">2</div>
+            <div class="dfs-text"><strong>AI extracts requirements</strong> — category, specs, duration, quantity — into structured JSON</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">3</div>
+            <div class="dfs-text"><strong>Requirement stored + vector embedding generated</strong> via IBM Granite / pgvector</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">4</div>
+            <div class="dfs-text"><strong>Hybrid matcher scores</strong> all available campus resources against the requirement</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">5</div>
+            <div class="dfs-text"><strong>Top matches ranked</strong> with percentage scores and plain-English explanations</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">6</div>
+            <div class="dfs-text"><strong>User selects and requests</strong> a resource; owner receives notification</div>
+          </div>
+        </div>
+
+        <!-- Borrow/Return Flow -->
+        <div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 12px; display: flex; gap: 6px; align-items: center;">🔄 Borrow / Return Flow</div>
+          <div class="data-flow-step">
+            <div class="dfs-num">1</div>
+            <div class="dfs-text"><strong>Borrower sends request</strong> with notes and required duration</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">2</div>
+            <div class="dfs-text"><strong>Owner reviews and approves</strong> or rejects via the Loans dashboard</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">3</div>
+            <div class="dfs-text"><strong>QR handover code generated</strong> — both parties scan QR to verify physical handover</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">4</div>
+            <div class="dfs-text"><strong>Loan becomes active</strong>; due-date reminders sent via notifications</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">5</div>
+            <div class="dfs-text"><strong>Borrower scans QR to confirm return</strong>; item returns to available status</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">6</div>
+            <div class="dfs-text"><strong>Impact recorded</strong> — savings, CO₂ estimates logged; reviews opened</div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="thin" />
+
+      <!-- Prompt Workflow Section -->
+      <div class="section-eyebrow" style="margin-top: 16px;">11 · Prompt Workflow</div>
+      <div class="section-title" style="font-size: 20px;">AI Prompt Pipeline</div>
+      <div class="section-divider"></div>
+
+      <div class="prompt-flow">
+        <div style="font-size: 9px; font-weight: 700; color: rgba(183,227,90,0.7); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 16px;">Implemented AI Prompt Pipeline — PostNeedPage Flow</div>
+
+        <div class="prompt-step">
+          <div class="prompt-num">01</div>
+          <div>
+            <div class="prompt-step-title">User Input</div>
+            <div class="prompt-step-desc">User describes their need in plain language: <em>"I need a Wi-Fi microcontroller for an IoT project for 10 days"</em></div>
+          </div>
+        </div>
+        <div class="prompt-connector"></div>
+
+        <div class="prompt-step">
+          <div class="prompt-num">02</div>
+          <div>
+            <div class="prompt-step-title">Intent Extraction (AI)</div>
+            <div class="prompt-step-desc">IBM Granite LLM parses the text, identifying: item_category, required_specs, duration_days, quantity, purpose, and keywords</div>
+          </div>
+        </div>
+        <div class="prompt-connector"></div>
+
+        <div class="prompt-step">
+          <div class="prompt-num">03</div>
+          <div>
+            <div class="prompt-step-title">Structured Requirement Created</div>
+            <div class="prompt-step-desc">Extracted data stored as a structured requirement; vector embedding generated and stored in pgvector</div>
+          </div>
+        </div>
+        <div class="prompt-connector"></div>
+
+        <div class="prompt-step">
+          <div class="prompt-num">04</div>
+          <div>
+            <div class="prompt-step-title">Hybrid Matching Engine</div>
+            <div class="prompt-step-desc">Cosine similarity search across resource embeddings + constraint filters (availability, timing, location, condition)</div>
+          </div>
+        </div>
+        <div class="prompt-connector"></div>
+
+        <div class="prompt-step">
+          <div class="prompt-num">05</div>
+          <div>
+            <div class="prompt-step-title">Match Explanation (AI)</div>
+            <div class="prompt-step-desc">For each match: AI generates human-readable explanation — "ESP32 DevKit matches because: compatible Wi-Fi MCU, available for 14 days, Lab C (nearby), Good condition, Owner: 5★"</div>
+          </div>
+        </div>
+        <div class="prompt-connector"></div>
+
+        <div class="prompt-step">
+          <div class="prompt-num">06</div>
+          <div>
+            <div class="prompt-step-title">Ranked Results Displayed</div>
+            <div class="prompt-step-desc">User sees: ESP32 DevKit — 97% match, NodeMCU — 91%, Raspberry Pi Pico W — 84% with visual score indicators</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 6</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 7 — RAG DEMO & AI AGENT
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 12 — RAG Architecture & AI Agent</div>
+      <div class="page-topbar-num">7</div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- RAG Section -->
+      <div class="section-eyebrow">12 · RAG Architecture</div>
+      <div class="section-title">Retrieval-Augmented Generation — Implemented</div>
+      <div class="section-divider"></div>
+
+      <p>ReUseX implements a full <strong>RAG (Retrieval-Augmented Generation)</strong> pipeline for the Campus Knowledge Base feature. Campus policy documents (borrowing rules, lab usage guidelines, sustainability policies) are processed, chunked, embedded, and stored in <strong>pgvector</strong>. When users ask policy questions, the system retrieves relevant document sections and generates grounded answers — never hallucinating.</p>
+
+      <!-- RAG pipeline visual -->
+      <div style="background: var(--color-canvas); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; margin-bottom: 20px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 16px;">📚 RAG Pipeline — CampusKnowledge Feature</div>
+        <div class="rag-pipeline" style="justify-content: space-between;">
+          <div class="rag-step">
+            <div class="rag-box">USER<br/>QUESTION</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-box">QUERY<br/>EMBEDDING</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-box">pgvector<br/>SEARCH</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-box">TOP-K<br/>CHUNKS</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-box-accent">IBM<br/>GRANITE</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-box">GROUNDED<br/>ANSWER</div>
+          </div>
+          <div class="rag-arrow">→</div>
+          <div class="rag-step">
+            <div class="rag-box-accent">SOURCES<br/>CITED</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAG implementation details -->
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 10px;">What is retrieved?</div>
+          <ul class="styled">
+            <li>Campus borrowing policy documents</li>
+            <li>Lab usage guidelines</li>
+            <li>Sustainability and reuse policies</li>
+            <li>Equipment handling procedures</li>
+          </ul>
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 10px; margin-top: 12px;">How hallucination is reduced:</div>
+          <ul class="styled">
+            <li>LLM is instructed to answer <em>only from retrieved chunks</em></li>
+            <li>If not found, system returns "not_found" confidence — not a guess</li>
+            <li>Confidence levels shown: High / Medium / Not Found</li>
+            <li>Sources are displayed alongside every answer</li>
+          </ul>
+        </div>
+        <div>
+          <div style="background: var(--color-brand); border-radius: 12px; padding: 16px; margin-bottom: 10px;">
+            <div style="font-size: 9px; color: rgba(183,227,90,0.6); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Sample RAG Interaction</div>
+            <div style="background: rgba(183,227,90,0.1); border-radius: 8px; padding: 10px; margin-bottom: 8px;">
+              <div style="font-size: 9px; color: rgba(255,255,255,0.5); margin-bottom: 4px;">USER QUERY</div>
+              <div style="font-size: 10px; color: white; font-style: italic;">"What is the borrowing period for laboratory equipment?"</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 10px;">
+              <div style="font-size: 9px; color: rgba(183,227,90,0.6); margin-bottom: 4px;">✓ HIGH CONFIDENCE — Grounded Answer</div>
+              <div style="font-size: 10px; color: rgba(255,255,255,0.75); line-height: 1.6;">"Laboratory equipment may be borrowed for up to 14 days per request, subject to owner approval. Extensions require re-request…"</div>
+              <div style="font-size: 9px; color: rgba(255,255,255,0.35); margin-top: 6px;">Source: Campus Resource Policy v2.1</div>
+            </div>
+          </div>
+          <div class="note-box" style="font-size: 9px;">
+            <strong>Implementation:</strong> ragApi.query() → backend RAG service → pgvector semantic retrieval → IBM Granite LLM → structured response with confidence + sources
+          </div>
+        </div>
+      </div>
+
+      <hr class="thin" />
+
+      <!-- AI Agent Section -->
+      <div class="section-eyebrow" style="margin-top: 16px;">13 · AI Agent Architecture</div>
+      <div class="section-title" style="font-size: 20px;">AI Agent Logic — Agentic Workflows</div>
+      <div class="section-divider"></div>
+
+      <div class="grid-2">
+        <div>
+          <p>ReUseX implements several <strong>agentic AI workflows</strong> — multi-step reasoning flows where the AI takes sequential actions to complete a user goal. The AI acts as an orchestrating agent for complex tasks.</p>
+
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 8px;">Agentic Flow — Project Planner</div>
+          <div class="data-flow-step">
+            <div class="dfs-num">1</div><div class="dfs-text"><strong>User input:</strong> "Smart irrigation system for rooftop garden"</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">2</div><div class="dfs-text"><strong>AI reasoning:</strong> Identifies project type, required disciplines, component categories</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">3</div><div class="dfs-text"><strong>Component generation:</strong> Creates Bill of Materials with specs, quantities, purposes</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">4</div><div class="dfs-text"><strong>Campus search:</strong> Semantically matches each component against live campus catalog</div>
+          </div>
+          <div class="data-flow-step">
+            <div class="dfs-num">5</div><div class="dfs-text"><strong>Output:</strong> Structured plan: "ESP32 — Available in Lab C | Soil Sensor — Not on campus" with direct borrow links</div>
+          </div>
+        </div>
+
+        <div class="card-muted">
+          <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 12px;">🤖 Implemented Agentic Capabilities</div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; gap: 8px; align-items: flex-start;">
+              <span style="color: var(--color-success); font-size: 12px;">✓</span>
+              <div style="font-size: 10px; color: var(--color-ink-muted);"><strong style="color: var(--color-brand);">Multi-step Project Planning</strong> — AI reasons across project domain, component selection, and campus resource availability in sequence.</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: flex-start;">
+              <span style="color: var(--color-success); font-size: 12px;">✓</span>
+              <div style="font-size: 10px; color: var(--color-ink-muted);"><strong style="color: var(--color-brand);">Underutilization Detection</strong> — Admin AI agent identifies which resources have been idle while matching demand exists.</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: flex-start;">
+              <span style="color: var(--color-success); font-size: 12px;">✓</span>
+              <div style="font-size: 10px; color: var(--color-ink-muted);"><strong style="color: var(--color-brand);">Purchase Check Agent</strong> — AI agent checks procurement requests against campus resources before allowing purchase approval.</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: flex-start;">
+              <span style="color: var(--color-warning); font-size: 12px;">◐</span>
+              <div style="font-size: 10px; color: var(--color-ink-muted);"><strong style="color: var(--color-brand);">Autonomous Matching Notifications</strong> (Planned Enhancement) — Agent proactively notifies users when a matching resource becomes available.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 7</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 8 — TARGET USERS & KEY FEATURES
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 07 — Target Users & Key Features</div>
+      <div class="page-topbar-num">8</div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Target Users -->
+      <div class="section-eyebrow">07 · Target Users</div>
+      <div class="section-title">User Ecosystem</div>
+      <div class="section-divider"></div>
+
+      <div class="grid-2" style="margin-bottom: 24px;">
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="user-pill">
+            <div class="user-pill-icon" style="background: rgba(22,60,42,0.07);">🎓</div>
+            <div>
+              <div class="user-pill-name">Students</div>
+              <div class="user-pill-desc">Search and borrow lab equipment, books, electronic components for projects. Post needs, describe requirements in plain language, get AI-matched suggestions.</div>
+            </div>
+          </div>
+          <div class="user-pill">
+            <div class="user-pill-icon" style="background: rgba(59,130,246,0.1);">🧑‍🏫</div>
+            <div>
+              <div class="user-pill-name">Faculty</div>
+              <div class="user-pill-desc">List department assets for sharing. Post needs for research equipment. Participate in cross-department resource exchange.</div>
+            </div>
+          </div>
+          <div class="user-pill">
+            <div class="user-pill-icon" style="background: rgba(139,92,246,0.1);">🔬</div>
+            <div>
+              <div class="user-pill-name">Lab Managers</div>
+              <div class="user-pill-desc">Manage lab inventory, approve borrow requests, track resource utilization, receive underutilization alerts from the admin AI.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="user-pill">
+            <div class="user-pill-icon" style="background: rgba(236,72,153,0.1);">🏛️</div>
+            <div>
+              <div class="user-pill-name">Department Admins</div>
+              <div class="user-pill-desc">Oversee department-level resource sharing, approve transfers, view department impact analytics, manage purchase check workflows.</div>
+            </div>
+          </div>
+          <div class="user-pill">
+            <div class="user-pill-icon" style="background: rgba(34,197,94,0.1);">♻️</div>
+            <div>
+              <div class="user-pill-name">Club / Organizations</div>
+              <div class="user-pill-desc">Campus clubs list event equipment, tools, and materials for sharing. Borrow resources for events and projects.</div>
+            </div>
+          </div>
+          <div class="user-pill">
+            <div class="user-pill-icon" style="background: rgba(197,138,50,0.1);">👑</div>
+            <div>
+              <div class="user-pill-name">Campus Admin</div>
+              <div class="user-pill-desc">Full analytics dashboard: circularity score, underutilized asset detection, user management, campus-wide sustainability impact, purchase override authority.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="thin" />
+
+      <!-- Key Features -->
+      <div class="section-eyebrow" style="margin-top: 16px;">15 · Key Features</div>
+      <div class="section-title" style="font-size: 20px;">Platform Feature Matrix</div>
+      <div class="section-divider"></div>
+
+      <div class="grid-3">
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(22,60,42,0.07);">🤖</div>
+          <div class="feature-title">Semantic AI Matching</div>
+          <div class="feature-desc">Natural language need → vector embedding → cosine similarity → ranked matches with explanations</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(183,227,90,0.2);">📋</div>
+          <div class="feature-title">AI Requirement Extraction</div>
+          <div class="feature-desc">Free-text need parsed into structured JSON: category, specs, duration, quantity</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(59,130,246,0.1);">🔍</div>
+          <div class="feature-title">AI Resource Classification</div>
+          <div class="feature-desc">Text or image → AI auto-classifies category, title, type, condition</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(139,92,246,0.1);">🌱</div>
+          <div class="feature-title">AI Project Planner</div>
+          <div class="feature-desc">Project description → Bill of Materials + campus resource availability check</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(234,179,8,0.1);">📚</div>
+          <div class="feature-title">RAG Knowledge Base</div>
+          <div class="feature-desc">Campus policy Q&A grounded in official documents via pgvector + IBM Granite</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(34,197,94,0.1);">📦</div>
+          <div class="feature-title">Borrow / Return Workflow</div>
+          <div class="feature-desc">Request → Approve → QR Handover → Active Loan → QR Return → Impact</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(239,68,68,0.1);">🛒</div>
+          <div class="feature-title">Purchase Check</div>
+          <div class="feature-desc">AI checks campus catalog before allowing procurement — prevents duplicate purchases</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(22,60,42,0.07);">📊</div>
+          <div class="feature-title">Impact Analytics</div>
+          <div class="feature-desc">Estimated savings (₹), CO₂ avoided (kg), circularity score — clearly labeled</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(197,138,50,0.1);">👑</div>
+          <div class="feature-title">Admin Dashboard</div>
+          <div class="feature-desc">Campus analytics, underutilized asset detection, user management, role assignment</div>
+          <div style="margin-top: 8px;"><span class="tag-implemented">IMPLEMENTED</span></div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 8</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 9 — TECHNICAL ARCHITECTURE
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 19 — Technical Architecture</div>
+      <div class="page-topbar-num">9</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-eyebrow">19 · Technical Architecture</div>
+      <div class="section-title">System Architecture & Technology Stack</div>
+      <div class="section-divider"></div>
+
+      <!-- Architecture layers -->
+
+      <div class="arch-layer">
+        <div class="arch-layer-label layer-frontend">🌐 Frontend Layer</div>
+        <div class="arch-nodes">
+          <div class="arch-node">
+            <div class="arch-node-name">React 18 App</div>
+            <div class="arch-node-sub">TypeScript + Vite SPA</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">React 18</span>
+              <span class="tech-pill">TypeScript</span>
+              <span class="tech-pill">Vite</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">State & Data</div>
+            <div class="arch-node-sub">TanStack Query + Zustand</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">TanStack Query</span>
+              <span class="tech-pill">Zustand</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">UI System</div>
+            <div class="arch-node-sub">Tailwind CSS + Inter</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">Tailwind CSS v3</span>
+              <span class="tech-pill">Lucide React</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">Charts & Routes</div>
+            <div class="arch-node-sub">Recharts + React Router</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">Recharts</span>
+              <span class="tech-pill">React Router v6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label layer-backend">⚙️ Backend API Layer</div>
+        <div class="arch-nodes">
+          <div class="arch-node">
+            <div class="arch-node-name">Express API</div>
+            <div class="arch-node-sub">REST + Middleware</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">Node.js</span>
+              <span class="tech-pill">Express</span>
+              <span class="tech-pill">TypeScript</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">Auth Service</div>
+            <div class="arch-node-sub">JWT + RBAC (6 roles)</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">JWT</span>
+              <span class="tech-pill">bcrypt</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">Resource Service</div>
+            <div class="arch-node-sub">CRUD + Lifecycle + QR</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">Multer</span>
+              <span class="tech-pill">nanoid</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">Loan Service</div>
+            <div class="arch-node-sub">Borrow/Return + QR</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">QR Codes</span>
+              <span class="tech-pill">Notifications</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label layer-ai">🤖 AI Layer</div>
+        <div class="arch-nodes">
+          <div class="arch-node">
+            <div class="arch-node-name">AI Service</div>
+            <div class="arch-node-sub">Multi-provider abstraction</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">Provider pattern</span>
+              <span class="tech-pill">IBM Granite</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">RAG Service</div>
+            <div class="arch-node-sub">Knowledge base Q&A</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">pgvector</span>
+              <span class="tech-pill">Chunking</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">Matching Engine</div>
+            <div class="arch-node-sub">Hybrid scoring (7 factors)</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">Cosine similarity</span>
+              <span class="tech-pill">Weighted scoring</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">Mock AI Mode</div>
+            <div class="arch-node-sub">Demo mode (AI_MODE=mock)</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">Deterministic</span>
+              <span class="tech-pill">No ext. deps</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label layer-data">🗄️ Data Layer</div>
+        <div class="arch-nodes">
+          <div class="arch-node">
+            <div class="arch-node-name">PostgreSQL</div>
+            <div class="arch-node-sub">Primary database (18+ tables)</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">PostgreSQL 14+</span>
+              <span class="tech-pill">Transactions</span>
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">pgvector</div>
+            <div class="arch-node-sub">768-dim embeddings</div>
+            <div class="arch-node-tech">
+              <span class="tech-pill">pgvector 0.5+</span>
+              <span class="tech-pill">IVFFlat index</span>
+            </div>
+          </div>
+          <div class="arch-node" style="grid-column: span 2;">
+            <div class="arch-node-name">Key Tables</div>
+            <div class="arch-node-sub">users · departments · resources · requirements · matches · loans · impact_records · knowledge_chunks</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-label layer-infra">⚡ Services</div>
+        <div class="arch-nodes" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="arch-node">
+            <div class="arch-node-name">Impact Engine</div>
+            <div class="arch-node-sub">Sustainability analytics — savings, CO₂, circularity</div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">Notification Service</div>
+            <div class="arch-node-sub">10+ event types — match alerts, due reminders</div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-name">Audit Logging</div>
+            <div class="arch-node-sub">Full audit trail for all resource transactions</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 9</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 10 — RESPONSIBLE AI
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 08 — Responsible AI</div>
+      <div class="page-topbar-num">10</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-eyebrow">08 · Responsible AI</div>
+      <div class="section-title">ReUseX Responsible AI Principles</div>
+      <div class="section-divider"></div>
+
+      <p>ReUseX is designed with Responsible AI as a core principle, not an afterthought. The platform explicitly acknowledges where AI is used, labels estimates as estimates, and provides human oversight at every consequential decision point.</p>
+
+      <div class="note-box" style="margin-bottom: 20px;">
+        <strong>From the ReUseX Impact Page:</strong> "Estimated impact of campus resource reuse. Values are estimates — not scientifically precise. Clearly labeled as estimates throughout."
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+
+        <div class="rai-item">
+          <div class="rai-icon">👁️</div>
+          <div>
+            <div class="rai-title">Transparency</div>
+            <div class="rai-desc">Every AI recommendation includes a plain-English explanation of why the match was suggested — functional compatibility, availability, location, condition, and owner reliability are all disclosed.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">🔒</div>
+          <div>
+            <div class="rai-title">Privacy & Security</div>
+            <div class="rai-desc">User data is protected with JWT authentication, bcrypt password hashing, and role-based access control. Uploaded images are stored locally. No personal data is sent to external AI without user action.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">⚖️</div>
+          <div>
+            <div class="rai-title">Fairness</div>
+            <div class="rai-desc">The matching engine uses transparent, configurable weights. All available resources are scored equally against a requirement — no hidden bias in ranking.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">🧑‍⚖️</div>
+          <div>
+            <div class="rai-title">Human Oversight</div>
+            <div class="rai-desc">AI matches are presented as suggestions, not automatic decisions. Owners must explicitly approve every borrow request. QR verification requires physical human presence for handover and return.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">🎯</div>
+          <div>
+            <div class="rai-title">Explainability</div>
+            <div class="rai-desc">Match scores (e.g., "ESP32 — 97%") are accompanied by structured explanations listing each contributing factor. Users always know why a recommendation was made.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">📊</div>
+          <div>
+            <div class="rai-title">Accuracy & Honesty</div>
+            <div class="rai-desc">CO₂ and savings figures are clearly labeled as "estimates only." The RAG system returns "not_found" rather than hallucinating an answer when information isn't in the knowledge base.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">🎛️</div>
+          <div>
+            <div class="rai-title">User Control</div>
+            <div class="rai-desc">AI auto-fills listing forms after classification, but users can override every field. AI-extracted requirements are shown for user review before submission.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">🛡️</div>
+          <div>
+            <div class="rai-title">Safety</div>
+            <div class="rai-desc">Rate limiting, input validation, and RBAC prevent misuse. The purchase check flow enforces a campus policy gate — AI confirms availability before allowing procurement escalation.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">🔬</div>
+          <div>
+            <div class="rai-title">Bias Monitoring</div>
+            <div class="rai-desc">Matching weights are fully configurable by admins. All AI interactions are logged for audit trail review to enable future bias analysis.</div>
+          </div>
+        </div>
+
+        <div class="rai-item">
+          <div class="rai-icon">⚡</div>
+          <div>
+            <div class="rai-title">Reliability & Fallback</div>
+            <div class="rai-desc">AI_MODE=mock provides a deterministic fallback for development/demo. AI classification failures fall back gracefully to manual entry — the system never blocks the user.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-muted" style="padding: 16px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 8px;">🧩 AI Confidence Communication in the RAG System</div>
+        <div style="display: flex; gap: 16px;">
+          <div style="text-align: center; flex: 1; background: white; border-radius: 8px; padding: 10px; border: 1px solid var(--color-border);">
+            <div style="font-size: 16px; margin-bottom: 4px;">✅</div>
+            <div style="font-size: 9px; font-weight: 700; color: var(--color-success);">HIGH CONFIDENCE</div>
+            <div style="font-size: 9px; color: var(--color-ink-muted); margin-top: 2px;">Directly found in campus documents</div>
+          </div>
+          <div style="text-align: center; flex: 1; background: white; border-radius: 8px; padding: 10px; border: 1px solid var(--color-border);">
+            <div style="font-size: 16px; margin-bottom: 4px;">🟡</div>
+            <div style="font-size: 9px; font-weight: 700; color: var(--color-warning);">MEDIUM CONFIDENCE</div>
+            <div style="font-size: 9px; color: var(--color-ink-muted); margin-top: 2px;">Based on campus documents (indirect)</div>
+          </div>
+          <div style="text-align: center; flex: 1; background: white; border-radius: 8px; padding: 10px; border: 1px solid var(--color-border);">
+            <div style="font-size: 16px; margin-bottom: 4px;">⚠️</div>
+            <div style="font-size: 9px; font-weight: 700; color: var(--color-ink-subtle);">NOT FOUND</div>
+            <div style="font-size: 9px; color: var(--color-ink-muted); margin-top: 2px;">Not in knowledge base — no guess made</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 10</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 11 — PROTOTYPE / DEMO (UI WIREFRAMES)
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 10 — Prototype / Demo</div>
+      <div class="page-topbar-num">11</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-eyebrow">10 · Prototype / Demo</div>
+      <div class="section-title">Platform Interface Overview</div>
+      <div class="section-divider"></div>
+
+      <p>ReUseX is a fully functional, deployed web application. The following diagrams represent the actual implemented interface components — faithful recreations of the ReUseX UI design system (colors, typography, card styles, and components extracted directly from the source code).</p>
+
+      <!-- Mockup 1: Landing Page -->
+      <div style="margin-bottom: 20px;">
+        <div style="font-size: 10px; font-weight: 600; color: var(--color-ink-subtle); margin-bottom: 6px;">Figure 1 — ReUseX Landing Page (route: /)</div>
+        <div class="screen-mockup">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background: #FF5F57;"></div>
+            <div class="screen-dot" style="background: #FFBD2E;"></div>
+            <div class="screen-dot" style="background: #28C840;"></div>
+            <div class="screen-url">localhost:5173/</div>
+          </div>
+          <!-- Nav bar mockup -->
+          <div style="background: rgba(247,247,244,0.95); border-bottom: 1px solid #E1E5DF; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 20px; height: 20px; background: #163C2A; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 7px; font-weight: 800; color: #B7E35A;">RX</div>
+              <span style="font-size: 12px; font-weight: 700; color: #17211B;">ReUseX</span>
+            </div>
+            <div style="display: flex; gap: 16px; font-size: 10px; font-weight: 500; color: #66706A;">
+              <span>How it works</span><span>AI Matching</span><span>Impact</span><span>Architecture</span>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <div style="background: #163C2A; color: white; font-size: 9px; font-weight: 700; padding: 5px 12px; border-radius: 6px; display: flex; align-items: center; gap: 4px;">Get started →</div>
+            </div>
+          </div>
+          <!-- Hero section mockup -->
+          <div class="screen-body">
+            <div style="display: inline-flex; align-items: center; gap: 6px; background: white; border: 1px solid rgba(61,128,85,0.2); border-radius: 99px; padding: 3px 10px; font-size: 9px; color: #3D8055; font-weight: 600; margin-bottom: 10px;">
+              <span style="width: 5px; height: 5px; background: #3D8055; border-radius: 50%; display: inline-block;"></span>
+              Campus circular economy · AI-powered
+            </div>
+            <div style="font-size: 20px; font-weight: 800; color: #17211B; line-height: 1.1; letter-spacing: -0.5px; margin-bottom: 8px;">
+              Your campus already has <span style="color: #163C2A;">what you need.</span>
+            </div>
+            <div style="font-size: 10px; color: #66706A; max-width: 440px; margin-bottom: 12px; line-height: 1.6;">
+              ReUseX connects students, faculty, departments and campus organizations with resources that are already available — intelligently matched with AI.
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+              <div style="background: #163C2A; color: white; font-size: 9px; font-weight: 700; padding: 6px 14px; border-radius: 7px;">Explore resources →</div>
+              <div style="border: 1px solid #E1E5DF; color: #17211B; font-size: 9px; font-weight: 500; padding: 6px 14px; border-radius: 7px;">How ReUseX works</div>
+            </div>
+            <div style="border-top: 1px solid #E1E5DF; padding-top: 10px; display: flex; gap: 20px;">
+              <div><div style="font-size: 12px; font-weight: 700; color: #17211B;">—</div><div style="font-size: 8px; color: #96A09A;">Resources listed</div></div>
+              <div><div style="font-size: 12px; font-weight: 700; color: #17211B;">—</div><div style="font-size: 8px; color: #96A09A;">Loans completed</div></div>
+              <div><div style="font-size: 12px; font-weight: 700; color: #17211B;">—</div><div style="font-size: 8px; color: #96A09A;">Value saved</div></div>
+              <div><div style="font-size: 12px; font-weight: 700; color: #17211B;">AI-Ready</div><div style="font-size: 8px; color: #96A09A;">Campus peers registered</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mockup 2: Dashboard -->
+      <div style="margin-bottom: 16px;">
+        <div style="font-size: 10px; font-weight: 600; color: var(--color-ink-subtle); margin-bottom: 6px;">Figure 2 — User Dashboard (route: /app)</div>
+        <div class="screen-mockup">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background: #FF5F57;"></div>
+            <div class="screen-dot" style="background: #FFBD2E;"></div>
+            <div class="screen-dot" style="background: #28C840;"></div>
+            <div class="screen-url">localhost:5173/app</div>
+          </div>
+          <div class="screen-body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div>
+                <div style="font-size: 14px; font-weight: 800; color: #17211B;">Good to see you 👋</div>
+                <div style="font-size: 9px; color: #66706A;">Campus circular exchange overview & active transactions.</div>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <div style="border: 1px solid #E1E5DF; font-size: 8px; font-weight: 600; padding: 4px 10px; border-radius: 8px; color: #17211B;">Post a Need</div>
+                <div style="background: #059669; color: white; font-size: 8px; font-weight: 700; padding: 4px 10px; border-radius: 8px;">+ Share Resource</div>
+              </div>
+            </div>
+            <!-- Stat cards -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;">
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 12px; padding: 10px;">
+                <div style="width: 26px; height: 26px; background: #ECFDF5; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-bottom: 5px;">📚</div>
+                <div style="font-size: 14px; font-weight: 800; color: #17211B;">0</div>
+                <div style="font-size: 8px; color: #66706A; font-weight: 500;">Active Loans</div>
+              </div>
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 12px; padding: 10px;">
+                <div style="width: 26px; height: 26px; background: #ECFDF5; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-bottom: 5px;">📦</div>
+                <div style="font-size: 14px; font-weight: 800; color: #17211B;">0</div>
+                <div style="font-size: 8px; color: #66706A; font-weight: 500;">My Listed Items</div>
+              </div>
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 12px; padding: 10px;">
+                <div style="width: 26px; height: 26px; background: #ECFDF5; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-bottom: 5px;">📈</div>
+                <div style="font-size: 14px; font-weight: 800; color: #17211B;">₹0</div>
+                <div style="font-size: 8px; color: #66706A; font-weight: 500;">Value Saved</div>
+              </div>
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 12px; padding: 10px;">
+                <div style="width: 26px; height: 26px; background: #ECFDF5; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-bottom: 5px;">🌿</div>
+                <div style="font-size: 14px; font-weight: 800; color: #17211B;">0.0 kg</div>
+                <div style="font-size: 8px; color: #66706A; font-weight: 500;">CO₂ Avoided</div>
+              </div>
+            </div>
+            <!-- Campus impact banner -->
+            <div style="background: linear-gradient(135deg, #163C2A, #1B5E40); border-radius: 10px; padding: 12px 16px; color: white;">
+              <div style="font-size: 10px; font-weight: 700; margin-bottom: 3px;">Campus-Wide Circularity Impact</div>
+              <div style="font-size: 8px; color: rgba(255,255,255,0.5); margin-bottom: 8px;">Real verified data from campus exchange ledger</div>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+                <div><div style="font-size: 14px; font-weight: 800;">—</div><div style="font-size: 7px; color: rgba(255,255,255,0.5);">Resources Catalogued</div></div>
+                <div><div style="font-size: 14px; font-weight: 800;">—</div><div style="font-size: 7px; color: rgba(255,255,255,0.5);">Items Reused</div></div>
+                <div><div style="font-size: 14px; font-weight: 800;">—</div><div style="font-size: 7px; color: rgba(255,255,255,0.5);">Loans Completed</div></div>
+                <div><div style="font-size: 14px; font-weight: 800;">₹0</div><div style="font-size: 7px; color: rgba(255,255,255,0.5);">Community Savings</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 11</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 12 — MORE DEMO SCREENS
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 10 — Prototype / Demo (continued)</div>
+      <div class="page-topbar-num">12</div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Mockup 3: Search / AI Matching -->
+      <div style="margin-bottom: 18px;">
+        <div style="font-size: 10px; font-weight: 600; color: var(--color-ink-subtle); margin-bottom: 6px;">Figure 3 — AI Search & Semantic Matching (route: /app/search)</div>
+        <div class="screen-mockup">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background: #FF5F57;"></div>
+            <div class="screen-dot" style="background: #FFBD2E;"></div>
+            <div class="screen-dot" style="background: #28C840;"></div>
+            <div class="screen-url">localhost:5173/app/search</div>
+          </div>
+          <div class="screen-body">
+            <!-- Search bar -->
+            <div style="background: white; border: 1.5px solid #163C2A; border-radius: 9px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+              <span style="font-size: 10px; color: #96A09A;">🔍</span>
+              <span style="font-size: 10px; color: #17211B; font-style: italic;">"Wi-Fi microcontroller for IoT project 10 days"</span>
+              <span style="margin-left: auto; background: #163C2A; color: #B7E35A; font-size: 8px; font-weight: 700; padding: 3px 8px; border-radius: 5px;">AI Search</span>
+            </div>
+            <!-- Category filters -->
+            <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+              <span style="background: #163C2A; color: white; font-size: 8px; font-weight: 700; padding: 3px 10px; border-radius: 99px;">All</span>
+              <span style="border: 1px solid #E1E5DF; color: #66706A; font-size: 8px; padding: 3px 10px; border-radius: 99px;">Electronics</span>
+              <span style="border: 1px solid #E1E5DF; color: #66706A; font-size: 8px; padding: 3px 10px; border-radius: 99px;">Computing</span>
+              <span style="border: 1px solid #E1E5DF; color: #66706A; font-size: 8px; padding: 3px 10px; border-radius: 99px;">Laboratory</span>
+              <span style="border: 1px solid #E1E5DF; color: #66706A; font-size: 8px; padding: 3px 10px; border-radius: 99px;">Books</span>
+            </div>
+            <!-- Result cards -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 10px; padding: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <div style="font-size: 10px; font-weight: 700; color: #17211B;">ESP32 DevKit</div>
+                  <!-- Match score ring -->
+                  <div style="width: 30px; height: 30px; border-radius: 50%; border: 3px solid #163C2A; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 800; color: #163C2A;">97</div>
+                </div>
+                <div style="font-size: 8px; color: #66706A; margin-bottom: 4px;">Electronics · Lab C-201</div>
+                <div style="font-size: 8px; color: #3D8055; background: rgba(61,128,85,0.1); border-radius: 4px; padding: 2px 6px; display: inline-block;">Available</div>
+              </div>
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 10px; padding: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <div style="font-size: 10px; font-weight: 700; color: #17211B;">NodeMCU v3</div>
+                  <div style="width: 30px; height: 30px; border-radius: 50%; border: 3px solid #D4890A; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 800; color: #D4890A;">91</div>
+                </div>
+                <div style="font-size: 8px; color: #66706A; margin-bottom: 4px;">Electronics · EEE Dept</div>
+                <div style="font-size: 8px; color: #3D8055; background: rgba(61,128,85,0.1); border-radius: 4px; padding: 2px 6px; display: inline-block;">Available</div>
+              </div>
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 10px; padding: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <div style="font-size: 10px; font-weight: 700; color: #17211B;">RPi Pico W</div>
+                  <div style="width: 30px; height: 30px; border-radius: 50%; border: 3px solid #7A9487; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 800; color: #7A9487;">84</div>
+                </div>
+                <div style="font-size: 8px; color: #66706A; margin-bottom: 4px;">Computing · CS Dept</div>
+                <div style="font-size: 8px; color: #C58A32; background: rgba(197,138,50,0.1); border-radius: 4px; padding: 2px 6px; display: inline-block;">Borrowed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mockup 4: Knowledge Base (RAG) -->
+      <div style="margin-bottom: 18px;">
+        <div style="font-size: 10px; font-weight: 600; color: var(--color-ink-subtle); margin-bottom: 6px;">Figure 4 — RAG Campus Knowledge Base (route: /app/knowledge)</div>
+        <div class="screen-mockup">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background: #FF5F57;"></div>
+            <div class="screen-dot" style="background: #FFBD2E;"></div>
+            <div class="screen-dot" style="background: #28C840;"></div>
+            <div class="screen-url">localhost:5173/app/knowledge</div>
+          </div>
+          <div class="screen-body">
+            <div style="font-size: 13px; font-weight: 800; color: #163C2A; margin-bottom: 2px;">Campus Knowledge Base</div>
+            <div style="font-size: 9px; color: #66706A; margin-bottom: 8px;">Answers grounded in official campus documents using AI (RAG).</div>
+            <div style="background: #F0F2EE; border: 1px solid #E1E5DF; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; display: flex; gap: 6px;">
+              <span style="font-size: 10px;">📖</span>
+              <div style="font-size: 9px; color: #66706A;"><strong style="color: #163C2A;">Retrieval-Augmented Generation:</strong> Your question is matched against official campus policy documents. The AI generates answers grounded in those documents only.</div>
+            </div>
+            <!-- Chat bubbles -->
+            <div style="text-align: right; margin-bottom: 8px;">
+              <div style="display: inline-block; background: #163C2A; color: white; font-size: 9px; border-radius: 10px 10px 2px 10px; padding: 6px 12px; max-width: 260px; text-align: left;">What is the borrowing period for laboratory equipment?</div>
+            </div>
+            <div style="text-align: left;">
+              <div style="display: inline-block; background: white; border: 1px solid #E1E5DF; border-radius: 10px 10px 10px 2px; padding: 8px 12px; max-width: 320px; box-shadow: 0 1px 3px rgba(23,33,27,0.07);">
+                <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 8px; color: #3D8055; font-weight: 600;">✅ High confidence</div>
+                <div style="font-size: 9px; color: #66706A; line-height: 1.6;">Laboratory equipment may be borrowed for up to 14 days per request, subject to owner approval. Extensions require a re-request through the platform.</div>
+                <div style="margin-top: 6px; border-top: 1px solid #E1E5DF; padding-top: 4px; font-size: 8px; color: #96A09A;">📖 Source: Campus Resource Policy v2.1</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mockup 5: Impact Page -->
+      <div>
+        <div style="font-size: 10px; font-weight: 600; color: var(--color-ink-subtle); margin-bottom: 6px;">Figure 5 — Sustainability Impact Analytics (route: /app/impact)</div>
+        <div class="screen-mockup">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background: #FF5F57;"></div>
+            <div class="screen-dot" style="background: #FFBD2E;"></div>
+            <div class="screen-dot" style="background: #28C840;"></div>
+            <div class="screen-url">localhost:5173/app/impact</div>
+          </div>
+          <div class="screen-body">
+            <div style="font-size: 13px; font-weight: 800; color: #163C2A; margin-bottom: 4px;">Sustainability Impact</div>
+            <div style="font-size: 8px; color: #66706A; margin-bottom: 8px; font-style: italic;">Estimated impact of campus resource reuse. Values are estimates — not scientifically precise. Clearly labeled.</div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 10px; padding: 8px;">
+                <div style="font-size: 12px; font-weight: 800; color: #163C2A;">₹0K</div>
+                <div style="font-size: 8px; color: #66706A; font-weight: 500;">Estimated Savings</div>
+                <div style="font-size: 7px; color: #96A09A;">vs. new purchases (est.)</div>
+              </div>
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 10px; padding: 8px;">
+                <div style="font-size: 12px; font-weight: 800; color: #163C2A;">0</div>
+                <div style="font-size: 8px; color: #66706A; font-weight: 500;">Resources Reused</div>
+                <div style="font-size: 7px; color: #96A09A;">unique items</div>
+              </div>
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 10px; padding: 8px;">
+                <div style="font-size: 12px; font-weight: 800; color: #163C2A;">0.0 kg</div>
+                <div style="font-size: 8px; color: #66706A; font-weight: 500;">CO₂ Avoided (est.)</div>
+                <div style="font-size: 7px; color: #96A09A;">estimated only</div>
+              </div>
+              <div style="background: white; border: 1px solid #E1E5DF; border-radius: 10px; padding: 8px;">
+                <div style="font-size: 12px; font-weight: 800; color: #163C2A;">0</div>
+                <div style="font-size: 8px; color: #66706A; font-weight: 500;">Loans Completed</div>
+                <div style="font-size: 7px; color: #96A09A;">successful exchanges</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 12</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 13 — IMPACT STATEMENT & WHO BENEFITS
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 16–17 — Expected Impact & Who Benefits</div>
+      <div class="page-topbar-num">13</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-eyebrow">16–17 · Expected Impact</div>
+      <div class="section-title">What Changes With ReUseX?</div>
+      <div class="section-divider"></div>
+
+      <!-- Before / After -->
+      <div class="before-after" style="margin-bottom: 24px;">
+        <div class="ba-panel ba-panel-before">
+          <div class="ba-title ba-title-before">❌ Before ReUseX</div>
+          <div class="ba-step"><div class="ba-dot-red"></div><div class="ba-text"><strong>Unused resources sit idle</strong> in labs, departments, and rooms</div></div>
+          <div class="ba-step"><div class="ba-dot-red"></div><div class="ba-text"><strong>No structured catalog</strong> — discoverability depends on personal networks</div></div>
+          <div class="ba-step"><div class="ba-dot-red"></div><div class="ba-text"><strong>Keyword-only search</strong> misses semantically compatible items</div></div>
+          <div class="ba-step"><div class="ba-dot-red"></div><div class="ba-text"><strong>Duplicate purchases</strong> happen because alternatives are unknown</div></div>
+          <div class="ba-step"><div class="ba-dot-red"></div><div class="ba-text"><strong>No verification</strong> — informal WhatsApp/email exchanges with no accountability</div></div>
+          <div class="ba-step"><div class="ba-dot-red"></div><div class="ba-text"><strong>Impact invisible</strong> — no tracking of reuse value or environmental benefit</div></div>
+        </div>
+
+        <div class="ba-arrow-center">→</div>
+
+        <div class="ba-panel ba-panel-after">
+          <div class="ba-title ba-title-after">✅ After ReUseX</div>
+          <div class="ba-step"><div class="ba-dot-green"></div><div class="ba-text"><strong>Resources listed digitally</strong> — searchable campus-wide catalog</div></div>
+          <div class="ba-step"><div class="ba-dot-green"></div><div class="ba-text"><strong>AI semantic search</strong> — natural language queries matched intelligently</div></div>
+          <div class="ba-step"><div class="ba-dot-green"></div><div class="ba-text"><strong>Hybrid matching</strong> — 7-factor scoring finds the best available match</div></div>
+          <div class="ba-step"><div class="ba-dot-green"></div><div class="ba-text"><strong>Purchase check</strong> — procurement blocked if campus alternative exists</div></div>
+          <div class="ba-step"><div class="ba-dot-green"></div><div class="ba-text"><strong>QR-verified handover</strong> — accountable, recorded physical transactions</div></div>
+          <div class="ba-step"><div class="ba-dot-green"></div><div class="ba-text"><strong>Impact tracked</strong> — savings, CO₂ estimates, circularity score (labeled as estimates)</div></div>
+        </div>
+      </div>
+
+      <!-- Impact categories -->
+      <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 12px;">Expected Impact — By Domain</div>
+      <div class="grid-2" style="margin-bottom: 16px;">
+
+        <div class="impact-category" style="background: #F0FDF4; border: 1px solid #BBF7D0;">
+          <div class="impact-cat-title" style="color: #15803D;">🌿 Environmental (Expected)</div>
+          <div class="impact-item"><div class="impact-dot" style="background: #16A34A;"></div><div class="impact-text">Encourages reuse — reducing demand for new manufacturing</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #16A34A;"></div><div class="impact-text">Supports circular economy at campus scale</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #16A34A;"></div><div class="impact-text">Estimates CO₂ avoided per reuse event (clearly labeled)</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #16A34A;"></div><div class="impact-text">Raises environmental awareness through impact visibility</div></div>
+        </div>
+
+        <div class="impact-category" style="background: #EFF6FF; border: 1px solid #BFDBFE;">
+          <div class="impact-cat-title" style="color: #1D4ED8;">🤝 Social (Expected)</div>
+          <div class="impact-item"><div class="impact-dot" style="background: #1D4ED8;"></div><div class="impact-text">Students access expensive equipment without purchasing</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #1D4ED8;"></div><div class="impact-text">Cross-department collaboration facilitated by platform</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #1D4ED8;"></div><div class="impact-text">Builds trust through review and reputation systems</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #1D4ED8;"></div><div class="impact-text">Clubs and organizations can share event resources</div></div>
+        </div>
+
+        <div class="impact-category" style="background: #FFF9F0; border: 1px solid #FDE68A;">
+          <div class="impact-cat-title" style="color: #B45309;">💰 Economic (Expected)</div>
+          <div class="impact-item"><div class="impact-dot" style="background: #D97706;"></div><div class="impact-text">Estimated savings tracked per user (₹ value of borrows)</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #D97706;"></div><div class="impact-text">Departments reduce redundant equipment procurement</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #D97706;"></div><div class="impact-text">Purchase check enforces "reuse before buy" campus policy</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #D97706;"></div><div class="impact-text">Idle assets identified and returned to active circulation</div></div>
+        </div>
+
+        <div class="impact-category" style="background: #F5F3FF; border: 1px solid #DDD6FE;">
+          <div class="impact-cat-title" style="color: #6D28D9;">⚡ Technological (Demonstrated)</div>
+          <div class="impact-item"><div class="impact-dot" style="background: #7C3AED;"></div><div class="impact-text">Proves AI (LLM + vector search) can power practical reuse platforms</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #7C3AED;"></div><div class="impact-text">RAG demonstrated as a policy Q&A solution</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #7C3AED;"></div><div class="impact-text">Scalable architecture suitable for multi-campus deployment</div></div>
+          <div class="impact-item"><div class="impact-dot" style="background: #7C3AED;"></div><div class="impact-text">Responsible AI principles embedded in design</div></div>
+        </div>
+
+      </div>
+
+      <div class="warn-box">
+        <strong>Measured vs. Expected:</strong> All impact figures in ReUseX are clearly labeled as "estimates" throughout the platform. The environmental and financial benefits are expected/potential impacts based on the platform's design — not yet empirically measured at scale. This transparency is itself a Responsible AI design principle.
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 13</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 14 — DEMO SCENARIO & FUTURE ROADMAP
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 20 — Demo Scenario & Roadmap</div>
+      <div class="page-topbar-num">14</div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Demo Scenario -->
+      <div class="section-eyebrow">20 · Demonstration Scenario</div>
+      <div class="section-title">End-to-End User Journey</div>
+      <div class="section-divider"></div>
+
+      <div style="background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; font-size: 10px; color: var(--color-ink-muted);">
+        <strong style="color: var(--color-brand);">Scenario:</strong> A Computer Science student needs an ESP32 microcontroller for an IoT project. Instead of purchasing one (₹800), they use ReUseX to find and borrow one from a campus lab.
+      </div>
+
+      <div style="background: white; border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+        <div class="scenario-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Student registers and logs in to ReUseX</div>
+            <div class="step-desc">Creates account with role "Student". JWT authentication. Directed to the Dashboard. — <span class="tag-implemented">IMPLEMENTED</span></div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Posts a Need using natural language</div>
+            <div class="step-desc">Navigates to "Post a Need" → types: <em>"I need a Wi-Fi microcontroller for an IoT smart agriculture project for 10 days"</em> — <span class="tag-implemented">IMPLEMENTED</span></div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">AI extracts requirements and confirms understanding</div>
+            <div class="step-desc">IBM Granite / Mock AI parses the query → returns: Category: Electronics, Item: Wi-Fi MCU, Duration: 10 days, Purpose: IoT agriculture. Student confirms. — <span class="tag-implemented">IMPLEMENTED</span></div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Hybrid matching engine returns results</div>
+            <div class="step-desc">ESP32 DevKit — 97% match (Lab C-201), NodeMCU — 91% (EEE Dept), Raspberry Pi Pico W — 84% (CS Dept). Each result includes a plain-English explanation. — <span class="tag-implemented">IMPLEMENTED</span></div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <div class="step-title">Student sends borrow request with a note</div>
+            <div class="step-desc">Selects ESP32 DevKit → sends request with duration and purpose note. Lab Manager receives in-app notification. — <span class="tag-implemented">IMPLEMENTED</span></div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="step-num">6</div>
+          <div class="step-content">
+            <div class="step-title">Owner (Lab Manager) approves the request</div>
+            <div class="step-desc">Lab Manager approves via Loans dashboard. QR handover code is generated for both parties. — <span class="tag-implemented">IMPLEMENTED</span></div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="step-num">7</div>
+          <div class="step-content">
+            <div class="step-title">QR-verified physical handover</div>
+            <div class="step-desc">Both student and lab manager scan the QR code on-location. Loan becomes active. Resource marked as "Borrowed". — <span class="tag-implemented">IMPLEMENTED</span></div>
+          </div>
+        </div>
+        <div class="scenario-step">
+          <div class="step-num">8</div>
+          <div class="step-content">
+            <div class="step-title">Return and impact recording</div>
+            <div class="step-desc">After 10 days, student returns and scans QR. Impact logged: ~₹800 saved, CO₂ estimate recorded. Circularity score updated for campus. — <span class="tag-implemented">IMPLEMENTED</span></div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="thin" />
+
+      <!-- Future Roadmap -->
+      <div class="section-eyebrow" style="margin-top: 16px;">18 · Future Enhancements</div>
+      <div class="section-title" style="font-size: 20px;">Platform Roadmap</div>
+      <div class="section-divider"></div>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-phase">Phase 1 — Completed</div>
+          <div class="timeline-title">Core Platform</div>
+          <div class="timeline-desc">User auth (6 roles), resource listing, AI matching, borrow/return QR workflow, impact tracking, admin dashboard, RAG knowledge base, purchase check</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: var(--color-accent);"></div>
+          <div class="timeline-phase">Phase 2 — Planned</div>
+          <div class="timeline-title">Enhanced AI Matching & Proactive Notifications</div>
+          <div class="timeline-desc">Autonomous agent that proactively notifies users when a matching resource becomes available. Email/push notification integration.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: rgba(22,60,42,0.3);"></div>
+          <div class="timeline-phase">Phase 3 — Planned</div>
+          <div class="timeline-title">Multi-Campus / Institution Network</div>
+          <div class="timeline-desc">Federated resource sharing across multiple colleges and institutions. Cross-campus resource discovery and borrowing with inter-institution verification.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: rgba(22,60,42,0.2);"></div>
+          <div class="timeline-phase">Phase 4 — Planned</div>
+          <div class="timeline-title">NGO & Community Integration</div>
+          <div class="timeline-desc">Integration with community organizations and NGOs for donation and redistribution of retired campus resources. Structured donation workflows.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: rgba(22,60,42,0.2);"></div>
+          <div class="timeline-phase">Phase 5 — Planned</div>
+          <div class="timeline-title">Advanced Analytics & Sustainability Reporting</div>
+          <div class="timeline-desc">Scientifically grounded environmental impact measurement, institutional sustainability reports, circular economy scoring dashboards for accreditation bodies.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 14</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 15 — CONCLUSION
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner-page">
+    <div class="page-topbar">
+      <div class="page-topbar-brand">
+        <div class="mini-logo">RX</div>
+        <span class="mini-wordmark">ReUseX</span>
+      </div>
+      <div class="page-topbar-section">Section 21 — Conclusion</div>
+      <div class="page-topbar-num">15</div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-eyebrow">21 · Conclusion</div>
+      <div class="section-title">ReUseX — Summary</div>
+      <div class="section-divider"></div>
+
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <div>
+          <p>
+            ReUseX demonstrates how <strong>Artificial Intelligence and modern web platforms</strong> can solve a practical, real-world sustainability challenge: the intelligent discovery and reuse of underutilized campus resources.
+          </p>
+          <p>
+            By combining <strong>IBM Granite language model capabilities, pgvector semantic search, RAG-grounded policy Q&A, and a structured borrow/return workflow</strong>, the platform creates a complete circular-economy ecosystem within a college campus.
+          </p>
+          <p>
+            The project practices what it preaches on Responsible AI: every AI-generated output is explained, every impact figure is labeled as an estimate, and every consequential decision maintains human oversight.
+          </p>
+          <p>
+            ReUseX is not a prototype — it is a <strong>fully functional, deployed web application</strong> with a real database schema, working AI integration (including a deterministic mock mode), a QR-verified loan lifecycle, and a role-based admin system. It is ready for campus deployment.
+          </p>
+        </div>
+
+        <div>
+          <!-- Summary checklist -->
+          <div class="card" style="padding: 20px;">
+            <div style="font-size: 11px; font-weight: 700; color: var(--color-brand); margin-bottom: 14px;">✅ Submission Checklist</div>
+            <div style="display: flex; flex-direction: column; gap: 7px;">
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Project Description — Complete
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Project Title — ReUseX
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Student Name — B.S.V.N.S. Mani Kumar
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> College — CMR Institute of Technology
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> SDG Alignment — SDG 12, 11, 13
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Problem Statement — Resource visibility gap
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> AI Solution — 6 AI capabilities implemented
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Target Users — 6 user roles
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Responsible AI — 10 principles
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Expected Impact — 4 domains
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Prototype / Demo — Implemented UI
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Prompt Workflow — Implemented
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> RAG Demo — Implemented (KnowledgePage)
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Agent Logic — Multi-step AI agents
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Impact Statement — Before vs. After
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--color-ink-muted);">
+                <span style="color: var(--color-success); font-weight: 700;">✓</span> Who Benefits & How — All stakeholders
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key takeaway -->
+      <div class="card-accent" style="padding: 28px; margin-bottom: 20px;">
+        <div style="font-size: 9px; font-weight: 700; color: rgba(183,227,90,0.7); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;">Key Takeaway</div>
+        <div style="font-size: 16px; font-weight: 700; color: white; line-height: 1.5; margin-bottom: 12px;">
+          ReUseX proves that AI — when applied responsibly and practically — can transform how communities share resources, reduce waste, and build more sustainable institutions from the ground up.
+        </div>
+        <div style="font-size: 11px; color: rgba(255,255,255,0.55); line-height: 1.7;">
+          The platform aligns AI capability with real human need: students get equipment they couldn't afford, departments eliminate redundant purchases, campuses measure their sustainability progress, and every participant contributes to a circular economy — one borrow at a time.
+        </div>
+      </div>
+
+      <!-- Core themes -->
+      <div class="grid-4">
+        <div style="text-align: center; background: white; border: 1px solid var(--color-border); border-radius: 12px; padding: 14px;">
+          <div style="font-size: 22px; margin-bottom: 6px;">♻️</div>
+          <div style="font-size: 10px; font-weight: 700; color: var(--color-brand);">Circular Economy</div>
+          <div style="font-size: 9px; color: var(--color-ink-muted); margin-top: 2px;">Resources circulate, not waste</div>
+        </div>
+        <div style="text-align: center; background: white; border: 1px solid var(--color-border); border-radius: 12px; padding: 14px;">
+          <div style="font-size: 22px; margin-bottom: 6px;">🤖</div>
+          <div style="font-size: 10px; font-weight: 700; color: var(--color-brand);">Responsible AI</div>
+          <div style="font-size: 9px; color: var(--color-ink-muted); margin-top: 2px;">Transparent, explainable, honest</div>
+        </div>
+        <div style="text-align: center; background: white; border: 1px solid var(--color-border); border-radius: 12px; padding: 14px;">
+          <div style="font-size: 22px; margin-bottom: 6px;">🤝</div>
+          <div style="font-size: 10px; font-weight: 700; color: var(--color-brand);">Community</div>
+          <div style="font-size: 9px; color: var(--color-ink-muted); margin-top: 2px;">Students helping students</div>
+        </div>
+        <div style="text-align: center; background: white; border: 1px solid var(--color-border); border-radius: 12px; padding: 14px;">
+          <div style="font-size: 22px; margin-bottom: 6px;">🌿</div>
+          <div style="font-size: 10px; font-weight: 700; color: var(--color-brand);">Sustainability</div>
+          <div style="font-size: 9px; color: var(--color-ink-muted); margin-top: 2px;">SDG 12 · SDG 11 · SDG 13</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="page-footer-brand"><div class="mini-logo">RX</div> ReUseX Project Submission</div>
+      <div class="page-footer-text">B.S.V.N.S. Mani Kumar · CMR Institute of Technology, Hyderabad</div>
+      <div class="page-footer-text">Page 15</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     PAGE 16 — FINAL / CLOSING PAGE
+══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="final-page">
+    <div class="final-grid"></div>
+
+    <!-- Decorative blobs -->
+    <div style="position: absolute; top: -80px; right: -80px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(183,227,90,0.15) 0%, transparent 70%);"></div>
+    <div style="position: absolute; bottom: -100px; left: -100px; width: 450px; height: 450px; border-radius: 50%; background: radial-gradient(circle, rgba(183,227,90,0.08) 0%, transparent 70%);"></div>
+
+    <div class="final-content">
+
+      <!-- Logo mark -->
+      <div style="width: 64px; height: 64px; background: var(--color-accent); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: var(--color-brand); margin: 0 auto 24px; letter-spacing: -1px;">RX</div>
+
+      <div style="font-size: 52px; font-weight: 900; color: white; letter-spacing: -2px; line-height: 1; margin-bottom: 6px;">
+        Reuse<span style="color: var(--color-accent);">X</span>
+      </div>
+
+      <div style="font-size: 15px; color: rgba(255,255,255,0.5); margin-bottom: 40px; font-weight: 400;">
+        AI-Powered Sustainable Reuse Platform
+      </div>
+
+      <div style="width: 48px; height: 2px; background: var(--color-accent); margin: 0 auto 40px; border-radius: 2px;"></div>
+
+      <div style="font-size: 18px; font-style: italic; color: rgba(255,255,255,0.65); margin-bottom: 64px; font-weight: 300; letter-spacing: 0.2px;">
+        "From unused resources to meaningful reuse."
+      </div>
+
+      <!-- Student info block -->
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(183,227,90,0.2); border-radius: 16px; padding: 28px 40px; max-width: 440px; margin: 0 auto 48px;">
+        <div style="font-size: 9px; font-weight: 700; color: rgba(183,227,90,0.6); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;">Submitted By</div>
+        <div style="font-size: 20px; font-weight: 800; color: white; margin-bottom: 4px; letter-spacing: -0.5px;">B.S.V.N.S. MANI KUMAR</div>
+        <div style="font-size: 12px; color: rgba(255,255,255,0.55);">CMR Institute of Technology, Hyderabad</div>
+      </div>
+
+      <!-- Tech badges -->
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 500px; margin: 0 auto 48px;">
+        <span style="background: rgba(183,227,90,0.1); border: 1px solid rgba(183,227,90,0.25); color: rgba(255,255,255,0.65); font-size: 9px; font-weight: 600; padding: 5px 12px; border-radius: 99px;">React 18 + TypeScript</span>
+        <span style="background: rgba(183,227,90,0.1); border: 1px solid rgba(183,227,90,0.25); color: rgba(255,255,255,0.65); font-size: 9px; font-weight: 600; padding: 5px 12px; border-radius: 99px;">Node.js + Express</span>
+        <span style="background: rgba(183,227,90,0.1); border: 1px solid rgba(183,227,90,0.25); color: rgba(255,255,255,0.65); font-size: 9px; font-weight: 600; padding: 5px 12px; border-radius: 99px;">IBM Granite LLM</span>
+        <span style="background: rgba(183,227,90,0.1); border: 1px solid rgba(183,227,90,0.25); color: rgba(255,255,255,0.65); font-size: 9px; font-weight: 600; padding: 5px 12px; border-radius: 99px;">pgvector Embeddings</span>
+        <span style="background: rgba(183,227,90,0.1); border: 1px solid rgba(183,227,90,0.25); color: rgba(255,255,255,0.65); font-size: 9px; font-weight: 600; padding: 5px 12px; border-radius: 99px;">RAG Pipeline</span>
+        <span style="background: rgba(183,227,90,0.1); border: 1px solid rgba(183,227,90,0.25); color: rgba(255,255,255,0.65); font-size: 9px; font-weight: 600; padding: 5px 12px; border-radius: 99px;">PostgreSQL</span>
+      </div>
+
+      <!-- SDG badges -->
+      <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 40px;">
+        <div style="text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">♻️</div>
+          <div style="font-size: 8px; color: rgba(255,255,255,0.4); font-weight: 600;">SDG 12</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">🏙️</div>
+          <div style="font-size: 8px; color: rgba(255,255,255,0.4); font-weight: 600;">SDG 11</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">🌿</div>
+          <div style="font-size: 8px; color: rgba(255,255,255,0.4); font-weight: 600;">SDG 13</div>
+        </div>
+      </div>
+
+      <div style="font-size: 9px; color: rgba(255,255,255,0.2);">
+        ReUseX · Academic Project Submission · CMR Institute of Technology · Hyderabad · 2025–26
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

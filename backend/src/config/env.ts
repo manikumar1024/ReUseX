@@ -116,7 +116,7 @@ export function getConfig(): AppConfig {
     cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim() || undefined,
     cloudinaryApiKey: process.env.CLOUDINARY_API_KEY?.trim() || undefined,
     cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET?.trim() || undefined,
-    serveFrontend: process.env.SERVE_FRONTEND === 'true',
+    serveFrontend: process.env.SERVE_FRONTEND === 'true' || (nodeEnv === 'production' && process.env.SERVE_FRONTEND !== 'false'),
     trustProxy: process.env.TRUST_PROXY === 'true' || nodeEnv === 'production',
   };
 
