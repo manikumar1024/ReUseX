@@ -1,108 +1,156 @@
-# ReUseX — Campus Resource-Sharing & Sustainability Platform
+# ReUseX
 
-ReUseX is a production-ready, multi-campus circular-economy platform that enables verified students, faculty, and staff to share, borrow, donate, and discover reusable academic and laboratory resources within their institution.
+ReUseX helps campus communities discover, borrow and share useful resources that might otherwise sit idle. Students and staff can find listings, request resources, coordinate handovers and returns, and track reuse activity within an institution.
 
----
+**Live application:** [reusex.onrender.com](https://reusex.onrender.com)
 
-## Problem & Solution
+## Product
 
-University departments, labs, and students frequently purchase calculators, microcontrollers, textbooks, and lab instruments that sit idle after a single semester or project. ReUseX provides a secure, campus-scoped marketplace with verified institutional membership, transactional inventory locking, QR-verified handovers/returns, and transparent sustainability tracking.
+Campus labs, departments and students often need equipment, books and tools that are already available elsewhere on campus. ReUseX provides an institution-scoped marketplace and a verified borrowing workflow instead of requiring a new purchase for every need.
 
----
+### Implemented capabilities
 
-## Core Implemented Features
+- Google sign-in with server-managed sessions and secure account linking.
+- Institutional membership onboarding, approval and role-based access.
+- Resource discovery with keyword search, filters, sorting and pagination.
+- Resource listing, image handling, saved listings and reporting.
+- Needs submission and matching against available campus resources.
+- Borrowing, approval, handover, return and transaction notifications.
+- Campus administration for membership review, reports and user management.
+- Measured reuse counts and separately labeled sustainability estimates.
+- Optional IBM Watsonx/Granite assistance; core browsing and sharing do not require an AI provider.
 
-- **Google OIDC Authentication & Server Sessions:** Google Sign-In (`google-auth-library`, OAuth 2.0 + PKCE + State + Nonce) with `HttpOnly` session cookies, CSRF double-submit protection, session rotation, and safe legacy account linking.
-- **Institutional Verification & RBAC:** Configurable campus domains, manual membership approval queue for non-matching domains or staff roles (`student`, `club_org`, `faculty`, `lab_manager`, `department_admin`, `campus_admin`), and campus-scoped (`institution_id`) data isolation.
-- **Resource Marketplace & Discovery:** Categories (Textbooks, Study Materials, Scientific Calculators, Lab Equipment, Electronics, Project Components, Tools, Sports, etc.), image sanitization (`sharp`) with Cloudinary/local storage, PostgreSQL Full-Text Search (`tsvector`/`ts_rank`) + optional pgvector semantic search, sorting, pagination, Saved Resources, and Report Listing.
-- **Transactional Borrowing & QR Verification:** Backend-enforced state machine (`requested -> approved -> reserved -> active -> return_requested -> returned`, plus `rejected`, `cancelled`, `expired`, `overdue`) using `SELECT ... FOR UPDATE` row locks, one-time expiring QR codes, and manual code fallback.
-- **Credible Sustainability Analytics:** Distinguishes Measured counts, Calculated utilization rates, Estimated category-specific CO2/material savings, and Unavailable factors—with `UNIQUE (loan_id)` double-counting prevention.
-- **Admin Governance Dashboard:** Membership approvals, report moderation, user suspension (with immediate session revocation), overdue loan monitoring, underutilized asset insights, and audit logs.
-- **Optional Grounded AI:** IBM Watsonx / Granite integration (with 15s timeout, retries, and prompt-injection delimiters) plus deterministic keyword/FTS fallback when `AI_MODE=disabled`.
+### Screenshots
 
----
+Current local landing page (desktop):
 
-## Technology Stack
+![ReUseX landing page](docs/images/reusex-landing-page.png)
 
-| Layer | Technology |
-|-------|-----------|
-| **Frontend** | React 19.2, TypeScript 6, Vite 8.2, Tailwind CSS 3.4, TanStack Query 5, Zustand 5, React Router 7, Recharts 3, `qrcode.react`, `lucide-react` |
-| **Backend** | Node.js 20+, Express 4.18, TypeScript 5.3, Zod 3.22, `google-auth-library` 11.3, `helmet` 7.1, `sharp` 0.33, `pg` 8.11 |
-| **Database** | PostgreSQL 16+ (optional `vector` / pgvector extension) |
-| **Testing & CI** | Jest 29, Supertest 6, `oxlint` 1.79, GitHub Actions |
+## Technology
 
----
+| Layer | Implementation |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, React Router |
+| Backend | Node.js, Express, TypeScript, Zod |
+| Database | PostgreSQL on Neon; optional `vector` extension for embedding-backed search |
+| Authentication | Google OIDC and opaque, server-stored session cookies |
+| Image storage | Validated/re-encoded images; Cloudinary when configured, local uploads otherwise |
+| Hosting | Render web service with same-origin frontend and `/api` |
+| Tests | Jest, Supertest, TypeScript checks, oxlint and production builds |
 
-## Architecture & Documentation
+## Architecture
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — System architecture, ER diagram, and borrowing state machine (Mermaid)
-- [AUTH_SETUP.md](./AUTH_SETUP.md) — Google Cloud Console configuration & initial admin bootstrap
-- [DEPLOYMENT.md](./DEPLOYMENT.md) — Production hosting, Docker, migrations, backups & rollback
-- [SECURITY.md](./SECURITY.md) — OWASP-aligned security controls
-- [TESTING.md](./TESTING.md) — Automated test suite & manual OAuth smoke test
-- [AUDIT.md](./AUDIT.md) — Full repository security & bug audit
-- [FEATURE_AUDIT.md](./FEATURE_AUDIT.md) — Product & feature classification matrix
-- [CHANGELOG.md](./CHANGELOG.md) — v2.0.0 transformation summary
+The browser calls the Express API using `/api` in production. Express serves the built frontend and API from the same origin. PostgreSQL stores user identities, sessions, institutional memberships, resources, loans and audit/notification data.
 
----
-
-## Local Development Setup
-
-### 1. Prerequisites
-- Node.js 20+
-- PostgreSQL 16+ (with `uuid-ossp`; `vector` optional)
-
-### 2. Configure Environment
-```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-# Edit backend/.env with your DATABASE_URL, SESSION_SECRET (32+ chars), and Google OAuth credentials
+```mermaid
+flowchart LR
+  Browser[React application] -->|same-origin /api| API[Express API]
+  API --> Auth[Google identity and session services]
+  API --> DB[(Neon PostgreSQL)]
+  API --> Storage[Cloudinary or local uploads]
+  API -. optional .-> AI[Watsonx / Granite]
 ```
 
-### 3. Run Database Migrations
-```bash
-cd backend
-npm ci
-npm run db:migrate
+```mermaid
+erDiagram
+  USERS ||--o{ USER_IDENTITIES : authenticates
+  USERS ||--o{ SESSIONS : owns
+  USERS ||--o{ INSTITUTION_MEMBERSHIPS : requests
+  INSTITUTIONS ||--o{ INSTITUTION_MEMBERSHIPS : approves
+  INSTITUTIONS ||--o{ RESOURCES : scopes
+  USERS ||--o{ RESOURCES : lists
+  RESOURCES ||--o{ LOANS : borrowed_through
+  USERS ||--o{ LOANS : borrows
 ```
 
-### 4. Start Backend & Frontend
-```bash
-# Terminal 1 (Backend on :4000)
-cd backend && npm run dev
+The API validates Google identity independently from campus membership. Protected routes use the current database-backed user and institution membership; frontend routing is not an authorization boundary.
 
-# Terminal 2 (Frontend on :5173)
-cd frontend && npm ci && npm run dev
+## Local development
+
+### Requirements
+
+- Node.js 20 or newer.
+- PostgreSQL compatible with the repository migrations.
+- Google OAuth credentials for end-to-end sign-in; non-authenticated health/build checks do not require them.
+
+### Configure
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env
 ```
 
-### 5. Bootstrap Initial Administrator
-After signing in once with Google (or creating your user record):
-```bash
-cd backend
-INITIAL_ADMIN_EMAIL=you@university.edu npm run db:bootstrap-admin
+Configure `DATABASE_URL`, `SESSION_SECRET` (at least 32 characters outside tests), Google OAuth values and the frontend origin in `backend\.env`. The frontend uses `VITE_API_URL=http://localhost:4000/api` for local development. Do not commit `.env` files or production credentials.
+
+Optional configuration includes Cloudinary (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) and AI (`AI_MODE`, IBM Watsonx variables). Production Render configuration is maintained in `render.yaml`; do not copy production secrets into local files.
+
+### Install, migrate and start
+
+```powershell
+npm --prefix backend ci
+npm --prefix frontend ci
+npm --prefix backend run db:migrate
+npm --prefix backend run dev
+npm --prefix frontend run dev
 ```
 
----
+The frontend runs on Vite's local development port and the API on port 4000. To bootstrap a campus administrator, use the backend CLI with the intended administrator email and institution configuration:
 
-## Testing & Verification Commands
-
-```bash
-# Backend typecheck, tests & build
-cd backend
-npx tsc --noEmit
-npm test
-npm run build
-
-# Frontend lint, typecheck & production build
-cd frontend
-npm run lint
-npm run build
+```powershell
+npm --prefix backend run db:bootstrap-admin
 ```
 
----
+Set `INITIAL_ADMIN_EMAIL` and, when needed, `INSTITUTION_NAME`, `INSTITUTION_SLUG` and `INSTITUTION_DOMAINS` in the shell for that command. Bootstrap aligns the account's institution assignment with its approved membership.
 
-## Known Limitations & Future Improvements
+## Database migrations
 
-- **E2E Browser Automation:** Backend API integration tests (`supertest`) and frontend builds are automated; Playwright browser E2E tests and live Google OAuth login require a real browser + Google Cloud Console client credentials.
-- **Image Object Storage in Serverless:** Local `uploads/` works for persistent-disk hosts and Docker volumes; configure `CLOUDINARY_*` variables before deploying to ephemeral containers.
-- **Notification Delivery:** Uses 30-second polling (`refetchInterval: 30000`) rather than WebSockets to keep infrastructure costs minimal.
+The backend applies ordered SQL files from `backend/database/migrations` and records them in `schema_migrations`.
+
+```powershell
+npm --prefix backend run db:migrate
+```
+
+Production startup uses the compiled migration runner. Review new migrations before deployment and take the normal database backup appropriate for your hosting plan. The current UI and authentication refinements require no new schema migration.
+
+## Checks and tests
+
+```powershell
+npm --prefix frontend run lint
+npm --prefix backend run lint
+npm --prefix frontend run build
+npm --prefix backend run build
+npm --prefix backend test
+```
+
+The integration suite uses a dedicated PostgreSQL database supplied through `TEST_DATABASE_URL`. Its database name must include `test`; without that variable, database-dependent tests are reported as skipped. The suite deliberately does not load a database URL from the root `.env`, preventing accidental tests against a production database. CI provisions a dedicated `reusex_test` database and runs migrations before integration tests.
+
+## Deployment
+
+The Render service configuration is in `render.yaml`. The production build installs frontend and backend development dependencies before compiling, and `npm start` runs migrations before starting Express. Keep production API calls same-origin (`/api`), configure the Google callback URL for the deployed domain, and use secure session/database settings. Configure Cloudinary for durable image storage on ephemeral hosting.
+
+Do not run local destructive integration tests against production Neon, change production environment variables, or deploy without an explicit release review.
+
+## Security and privacy
+
+- Google authentication is not campus membership verification.
+- Membership status and role checks are enforced by the API using database-backed state.
+- Session tokens are opaque, stored hashed server-side, and delivered in HttpOnly cookies; state-changing API requests use CSRF protection.
+- SQL values are parameterized; file uploads are validated and re-encoded before storage.
+- Do not commit database URLs, OAuth secrets, session secrets, Cloudinary secrets or AI provider credentials.
+
+## Known limitations and next steps
+
+- Browser end-to-end and live Google OAuth checks require a configured test deployment/client and are not represented by unit tests.
+- Database integration checks require a dedicated PostgreSQL test database; skipped coverage must not be interpreted as a pass.
+- Local image storage is not durable on ephemeral hosts; use configured Cloudinary or another approved durable store.
+- Notifications use polling rather than push delivery.
+- The dedicated Needs, Impact and Knowledge routes remain available for existing links while navigation and product fit are refined.
+
+## Project documentation
+
+- [Product review](./PRODUCT_REVIEW.md)
+- [Architecture](./ARCHITECTURE.md)
+- [Authentication setup](./AUTH_SETUP.md)
+- [Deployment](./DEPLOYMENT.md)
+- [Security](./SECURITY.md)
+- [Testing](./TESTING.md)

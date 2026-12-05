@@ -9,6 +9,7 @@
     "lint": "tsc --noEmit",
     "start": "node dist/index.js",
     "test": "jest --detectOpenHandles",
+    "test:integration": "jest --runInBand --runTestsByPath tests/integration/api.test.ts",
     "db:migrate": "node -r ts-node/register database/migrate.ts",
     "db:migrate:prod": "node dist/config/migrate.js",
     "db:seed": "node -r ts-node/register database/seed.ts",
@@ -50,5 +51,8 @@
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.3.2"
+  },
+  "overrides": {
+    "qs": "6.16.2"
   }
 }

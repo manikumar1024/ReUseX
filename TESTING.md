@@ -28,6 +28,23 @@ Uses `supertest` and `setTestGoogleVerifier` (isolated to `NODE_ENV=test`) to ve
 - SQL-injection-safe resource creation (`O'Reilly's Scientific Calculator`)
 - Over-stock borrow rejection (`400`), borrow approval, one-time handover QR verification, replay rejection, return request, return confirmation, duplicate return rejection
 - Bookmark save/unsave and logout session invalidation
+- Bootstrap promotion of an existing pending Google account, including institution alignment and refreshed role/membership data
+- Rejection of cross-institution report moderation without changing the report or resource
+
+### Dedicated database requirement
+
+Database-dependent integration cases are explicitly reported as skipped unless `TEST_DATABASE_URL` is set. The test setup never reads a database URL from `.env`; without an explicit test URL it uses an unreachable local URL so those cases cannot accidentally target production. When configured, the database name must contain `test`, and an unavailable database fails the suite instead of being reported as a pass.
+
+Run migrations on a dedicated test database before exercising the database cases:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgres://postgres:password@localhost:5432/reusex_test"
+$env:DATABASE_SSL = "disable"
+npm --prefix backend run db:migrate
+npm --prefix backend test -- --runInBand
+```
+
+Never set `TEST_DATABASE_URL` to production Neon. The integration suite creates and deletes test records.
 
 ## Manual Google OAuth Smoke Test (Production / Staging)
 1. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_CALLBACK_URL` in `backend/.env`.

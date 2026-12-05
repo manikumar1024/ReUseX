@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { searchApi, resourceApi } from '../api';
 import {
-  Search, Filter, MapPin, Star, CheckCircle, X, ChevronLeft, ChevronRight
+  Search, Filter, MapPin, Star, X, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -33,27 +33,6 @@ const CONDITIONS = [
   { value: 'good', label: 'Good' },
   { value: 'fair', label: 'Fair' },
 ];
-
-function MatchScore({ score }: { score: number }) {
-  const color = score >= 85 ? '#163C2A' : score >= 70 ? '#D4890A' : '#7A9487';
-  const circumference = 2 * Math.PI * 20;
-  const offset = circumference - (score / 100) * circumference;
-
-  return (
-    <div className="relative w-12 h-12 flex-shrink-0">
-      <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
-        <circle cx="24" cy="24" r="20" fill="none" stroke="#E1E5DF" strokeWidth="4" />
-        <circle
-          cx="24" cy="24" r="20" fill="none" stroke={color} strokeWidth="4"
-          strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round"
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-xs font-bold" style={{ color }}>
-        {score}
-      </span>
-    </div>
-  );
-}
 
 export default function SearchPage() {
   const [query, setQuery] = useState('');
@@ -141,9 +120,16 @@ export default function SearchPage() {
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-1">Discover Campus Resources</h1>
         <p className="text-ink-muted text-sm">
-          Natural semantic search powered by AI — find lab equipment, electronics, and books near you.
+          Search available campus listings by keyword, category, condition and sharing method.
         </p>
       </div>
+
+      <p className="text-sm text-ink-muted">
+        Looking for something specific?{' '}
+        <Link to="/app/post-need" className="font-medium text-brand underline underline-offset-2 hover:text-brand-light">
+          Post a need
+        </Link>
+      </p>
 
       {/* Search input bar */}
       <div className="flex gap-3">
@@ -153,22 +139,25 @@ export default function SearchPage() {
             ref={inputRef}
             type="search"
             className="w-full pl-11 pr-10 py-3 bg-surface-card border border-border rounded-xl text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 shadow-sm"
-            placeholder="Search items, specs, or projects (e.g. &quot;Wi-Fi microcontroller for IoT experiment&quot;)..."
+            placeholder="Search books, equipment, tools and more..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search resources"
-            autoFocus
           />
           {query && (
             <button
+              type="button"
               onClick={() => { setQuery(''); setDebouncedQuery(''); setPage(1); }}
               className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink transition-colors"
+              aria-label="Clear search"
             >
               <X size={16} />
             </button>
           )}
         </div>
+
         <button
+          type="button"
           onClick={() => setShowFilters(!showFilters)}
           className={clsx(
             'inline-flex items-center gap-2 px-4 py-3 border rounded-xl text-sm font-medium transition-colors shadow-sm',
@@ -176,6 +165,7 @@ export default function SearchPage() {
               ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
               : 'bg-white border-border text-ink hover:bg-surface-alt'
           )}
+          aria-expanded={showFilters}
         >
           <Filter size={16} />
           <span>Filters</span>
@@ -375,9 +365,6 @@ export default function SearchPage() {
 }
 
 function ResourceResultCard({ resource }: { resource: any }) {
-  const hasScore = resource.semantic_score && resource.semantic_score > 0;
-  const displayScore = hasScore ? Math.round(resource.semantic_score * 100) : 0;
-
   return (
     <Link
       to={`/app/resources/${resource.id}`}
@@ -396,9 +383,6 @@ function ResourceResultCard({ resource }: { resource: any }) {
           <h3 className="font-bold text-ink text-base leading-tight group-hover:text-emerald-700 transition-colors truncate">
             {resource.title}
           </h3>
-          <div className="flex-shrink-0 flex items-center gap-2">
-            {hasScore && displayScore > 50 && <MatchScore score={displayScore} />}
-          </div>
         </div>
 
         <p className="text-ink-muted text-xs line-clamp-2 mb-3">
@@ -431,12 +415,6 @@ function ResourceResultCard({ resource }: { resource: any }) {
           )}
         </div>
 
-        {hasScore && displayScore >= 70 && (
-          <div className="mt-2.5 text-xs text-emerald-700 font-medium flex items-center gap-1">
-            <CheckCircle size={13} />
-            <span>Semantically matched to your query</span>
-          </div>
-        )}
       </div>
     </Link>
   );

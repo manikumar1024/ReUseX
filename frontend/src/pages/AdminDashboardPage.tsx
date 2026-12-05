@@ -9,7 +9,6 @@ import {
   Users, Package, TrendingUp, AlertTriangle, Leaf, BookOpen,
   Search, CheckCircle2, XCircle, Filter, Award
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
 
@@ -141,18 +140,10 @@ export default function AdminDashboardPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-1">Campus Administration</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-1">Admin Panel</h1>
           <p className="text-ink-muted text-sm">
-            Institutional oversight, circularity analytics, and account role governance.
+            Manage memberships, reports and campus activity.
           </p>
-        </div>
-        <div className="flex gap-2">
-          <Link
-            to="/app/knowledge"
-            className="px-4 py-2 bg-surface-card border border-border hover:bg-surface-alt text-ink text-sm font-medium rounded-xl transition-colors shadow-sm"
-          >
-            Policy Knowledge Base
-          </Link>
         </div>
       </div>
 

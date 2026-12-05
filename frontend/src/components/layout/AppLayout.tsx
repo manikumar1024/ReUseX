@@ -6,35 +6,29 @@ import { authApi, notificationApi } from '../../api';
 import {
   LayoutDashboard,
   Search,
-  PackagePlus,
   Layers,
-  BookOpen,
   Package,
-  TrendingUp,
+  PackagePlus,
   Bell,
   LogOut,
   Settings,
   X,
   Menu,
   User,
-  PlusCircle,
 } from 'lucide-react';
 import clsx from 'clsx';
 
 const NAV_ITEMS = [
   { to: '/app', icon: LayoutDashboard, label: 'Dashboard', end: true },
   { to: '/app/search', icon: Search, label: 'Discover' },
-  { to: '/app/share', icon: PlusCircle, label: 'Share Resource' },
+  { to: '/app/share', icon: PackagePlus, label: 'Share Resource' },
   { to: '/app/resources', icon: Package, label: 'My Resources' },
   { to: '/app/loans', icon: Layers, label: 'My Loans' },
-  { to: '/app/post-need', icon: PackagePlus, label: 'Post a Need' },
-  { to: '/app/knowledge', icon: BookOpen, label: 'Knowledge' },
-  { to: '/app/impact', icon: TrendingUp, label: 'Impact' },
   { to: '/app/notifications', icon: Bell, label: 'Notifications' },
   { to: '/app/profile', icon: User, label: 'Profile' },
 ];
 
-const ADMIN_ITEMS = [{ to: '/app/admin', icon: Settings, label: 'Governance & Admin' }];
+const ADMIN_ITEMS = [{ to: '/app/admin', icon: Settings, label: 'Admin Panel' }];
 
 function Logo({ darkText = false }: { darkText?: boolean }) {
   return (
@@ -186,7 +180,7 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isStaff = ['campus_admin', 'department_admin', 'faculty', 'lab_manager'].includes(user?.role || '');
+  const isStaff = ['campus_admin', 'department_admin'].includes(user?.role || '');
 
   useQuery({
     queryKey: ['notifications-count'],
@@ -218,8 +212,13 @@ export default function AppLayout() {
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute left-0 top-0 bottom-0 w-56 bg-brand flex flex-col">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation menu"
+          />
+          <aside id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Mobile navigation" className="absolute left-0 top-0 bottom-0 w-56 bg-brand flex flex-col">
             <SidebarContent
               user={user}
               isStaff={isStaff}
@@ -238,6 +237,8 @@ export default function AppLayout() {
             onClick={() => setMobileOpen(true)}
             className="text-ink-muted hover:text-ink p-1"
             aria-label="Open navigation"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
           >
             <Menu size={20} />
           </button>

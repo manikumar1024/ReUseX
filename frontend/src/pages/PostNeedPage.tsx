@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { requirementApi, aiApi } from '../api';
+import { requirementApi } from '../api';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { Sparkles, CheckCircle, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
@@ -21,15 +21,6 @@ export default function PostNeedPage() {
   const [extraction, setExtraction] = useState<any>(null);
   const [_requirement, setRequirement] = useState<any>(null);
   const [matches, setMatches] = useState<any[]>([]);
-
-  const extractMut = useMutation({
-    mutationFn: (q: string) => aiApi.extractRequirement(q).then(r => r.data),
-    onSuccess: (data) => {
-      setExtraction(data.extraction);
-      setStep('understanding');
-    },
-    onError: () => toast.error('Could not analyze your request. Please try again.')
-  });
 
   const submitMut = useMutation({
     mutationFn: (q: string) => requirementApi.create({ raw_query: q }).then(r => r.data),
@@ -52,7 +43,7 @@ export default function PostNeedPage() {
       toast.error('Please describe what you need in more detail');
       return;
     }
-    extractMut.mutate(query);
+    submitMut.mutate(query);
   };
 
   const handleConfirm = () => {
@@ -63,17 +54,12 @@ export default function PostNeedPage() {
     <div className="p-6 max-w-3xl animate-fade-in">
       <div className="mb-6">
         <h1 className="text-page font-bold text-brand mb-1">Post a Need</h1>
-        <p className="text-ink-muted text-sm">Describe what you're looking for — AI will understand and find campus matches.</p>
+        <p className="text-ink-muted text-sm">Describe what you are looking for and find matching campus resources.</p>
       </div>
 
       {/* Step: Input */}
       {step === 'input' && (
         <div className="card p-8 animate-fade-in">
-          <div className="flex items-center gap-2 text-ink-subtle text-sm mb-6">
-            <Sparkles size={14} className="text-accent" />
-            AI-powered requirement understanding
-          </div>
-
           <form onSubmit={handleAnalyze} className="space-y-4">
             <div>
               <label className="block text-xl font-semibold text-brand mb-3">
@@ -109,19 +95,19 @@ export default function PostNeedPage() {
               ))}
             </div>
 
-            <button type="submit" disabled={extractMut.isPending || !query.trim()}
+            <button type="submit" disabled={submitMut.isPending || !query.trim()}
               className="btn btn-accent py-3 px-8 text-base disabled:opacity-60">
-              {extractMut.isPending ? (
-                <><Loader2 size={18} className="animate-spin" /> Analyzing…</>
+              {submitMut.isPending ? (
+                <><Loader2 size={18} className="animate-spin" /> Finding matches…</>
               ) : (
-                <><Sparkles size={18} /> Analyze with AI</>
+                <>Review Request</>
               )}
             </button>
           </form>
         </div>
       )}
 
-      {/* Step: AI Understanding */}
+      {/* Step: Request details */}
       {step === 'understanding' && extraction && (
         <div className="space-y-4 animate-fade-in">
           <div className="card p-6">
@@ -129,7 +115,7 @@ export default function PostNeedPage() {
               <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center">
                 <Sparkles size={12} />
               </div>
-              <span className="font-medium">AI understood your request as:</span>
+              <span className="font-medium">Your request details:</span>
             </div>
 
             <div className="bg-surface-muted rounded-xl p-4 border border-border mb-4">
@@ -166,7 +152,7 @@ export default function PostNeedPage() {
 
             <div className="flex items-start gap-2 p-3 bg-brand/5 rounded-xl text-sm text-ink-muted mb-4">
               <AlertCircle size={14} className="text-brand flex-shrink-0 mt-0.5" />
-              <span>AI-extracted understanding. You can correct any details by going back and rephrasing.</span>
+              <span>Review these details before posting. You can go back and edit the request.</span>
             </div>
 
             <div className="text-sm text-ink-muted mb-4">

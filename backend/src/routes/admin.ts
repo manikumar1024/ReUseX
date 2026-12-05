@@ -436,9 +436,15 @@ router.patch('/reports/:id', authenticate, authorize(...adminRoles), validateUui
   const { status, resolution_notes, resource_action } = parsed.data;
 
   await withTransaction(async (client) => {
-    const repRes = await client.query<{ id: string; resource_id: string; institution_id: string | null }>(
-      `SELECT id, resource_id, institution_id FROM reports WHERE id = $1 FOR UPDATE`,
-      [req.params.id]
+    const repRes = await client.query<{ id: string; resource_id: string; institution_id: string }>(
+      `SELECT rep.id, rep.resource_id, rep.institution_id
+       FROM reports rep
+       JOIN resources r ON r.id = rep.resource_id
+       WHERE rep.id = $1
+         AND rep.institution_id = $2
+         AND r.institution_id = $2
+       FOR UPDATE OF rep, r`,
+      [req.params.id, req.user!.institution_id]
     );
     const report = repRes.rows[0];
     if (!report) {

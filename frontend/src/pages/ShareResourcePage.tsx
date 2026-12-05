@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { resourceApi, aiApi } from '../api';
+import { resourceApi } from '../api';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import {
-  Sparkles, Upload, CheckCircle, Loader2, AlertCircle
+  Upload, CheckCircle, Loader2
 } from 'lucide-react';
 
 export default function ShareResourcePage() {
   const navigate = useNavigate();
   const [step, setStep] = useState<'describe' | 'classify' | 'details' | 'done'>('describe');
   const [description, setDescription] = useState('');
-  const [classification, setClassification] = useState<any>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -43,38 +42,6 @@ export default function ShareResourcePage() {
   });
 
   const categories: Array<{ id: string; name: string; slug: string }> = catData || [];
-
-  const classifyMut = useMutation({
-    mutationFn: async () => {
-      const textInput = (description || form.title || '').trim();
-      return aiApi.classifyResource(textInput).then((r) => r.data);
-    },
-    onSuccess: (data) => {
-      const cls = data.classification || {};
-      setClassification(cls);
-
-      // Find matching category ID
-      const matchedCat = categories.find(
-        (c) =>
-          c.slug?.toLowerCase() === cls.category?.toLowerCase() ||
-          c.name?.toLowerCase() === cls.category?.toLowerCase()
-      );
-
-      setForm((f) => ({
-        ...f,
-        title: cls.title || f.title || '',
-        description: description || f.description || '',
-        category_id: matchedCat?.id || '',
-        resource_type: cls.resource_type || ''
-      }));
-      setStep('classify');
-    },
-    onError: () => {
-      toast.error('AI classification was unable to process. You can proceed manually.');
-      setForm((f) => ({ ...f, description: description }));
-      setStep('details');
-    }
-  });
 
   const submitMut = useMutation({
     mutationFn: async () => {
@@ -134,10 +101,9 @@ export default function ShareResourcePage() {
       <div className="flex items-center gap-2 mb-8">
         {[
           { id: 'describe', label: 'Describe' },
-          { id: 'classify', label: 'AI Review' },
           { id: 'details', label: 'Details' }
         ].map((s, i) => {
-          const stepOrder = ['describe', 'classify', 'details', 'done'];
+          const stepOrder = ['describe', 'details', 'done'];
           const currentIndex = stepOrder.indexOf(step);
           const thisIndex = stepOrder.indexOf(s.id);
           const isPassed = currentIndex > thisIndex;
@@ -163,7 +129,7 @@ export default function ShareResourcePage() {
               >
                 {s.label}
               </span>
-              {i < 2 && <div className="w-8 h-px bg-border mx-1" />}
+              {i < 1 && <div className="w-8 h-px bg-border mx-1" />}
             </div>
           );
         })}
@@ -219,72 +185,19 @@ export default function ShareResourcePage() {
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <button
-              onClick={() => classifyMut.mutate()}
-              disabled={classifyMut.isPending || (!description.trim() && !imageFile)}
+              onClick={handleManualEntry}
+              disabled={!description.trim() && !imageFile}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm disabled:opacity-60 flex-1"
             >
-              {classifyMut.isPending ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  <span>AI Analyzing Item...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles size={16} />
-                  <span>Classify with AI</span>
-                </>
-              )}
-            </button>
-            <button
-              onClick={handleManualEntry}
-              className="px-5 py-3 border border-border bg-white hover:bg-surface-alt text-ink text-sm font-medium rounded-xl transition-colors"
-            >
-              Skip AI / Manual Entry
+              Continue
             </button>
           </div>
         </div>
       )}
 
-      {/* Step 2: Classify Review or Step 3: Details Form */}
-      {(step === 'classify' || step === 'details') && (
+      {/* Step 2: Details Form */}
+      {step === 'details' && (
         <div className="space-y-6 animate-fade-in">
-          {classification && (
-            <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-6 h-6 bg-emerald-600 text-white rounded-full flex items-center justify-center">
-                  <Sparkles size={12} />
-                </div>
-                <span className="font-bold text-emerald-900 text-sm">AI Classification Suggestions</span>
-                {classification.confidence && (
-                  <span className="text-xs font-semibold text-emerald-700 ml-auto">
-                    {Math.round(classification.confidence * 100)}% confidence
-                  </span>
-                )}
-              </div>
-
-              {classification.warning && (
-                <div className="flex items-start gap-2 p-3 bg-amber-50 rounded-xl text-amber-800 text-xs mb-3 border border-amber-200">
-                  <AlertCircle size={14} className="flex-shrink-0 mt-0.5 text-amber-600" />
-                  <span>{classification.warning}</span>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                {[
-                  { label: 'Category', value: classification.category },
-                  { label: 'Type', value: classification.resource_type },
-                  { label: 'Brand', value: classification.brand || '—' },
-                  { label: 'Model', value: classification.model || '—' },
-                ].map((item) => (
-                  <div key={item.label} className="bg-white/80 border border-emerald-200/60 rounded-xl p-2.5">
-                    <div className="text-emerald-700 text-[11px] font-semibold">{item.label}</div>
-                    <div className="text-emerald-950 font-bold capitalize mt-0.5 truncate">{item.value}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Details Form */}
           <div className="bg-surface-card border border-border rounded-2xl p-6 sm:p-8 space-y-5 shadow-sm">
             <h2 className="text-lg font-bold text-ink">Listing Details</h2>
@@ -472,7 +385,6 @@ export default function ShareResourcePage() {
               onClick={() => {
                 setStep('describe');
                 setDescription('');
-                setClassification(null);
                 setImageFile(null);
                 setImagePreview(null);
                 setForm({

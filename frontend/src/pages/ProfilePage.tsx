@@ -23,6 +23,7 @@ interface ProfileData {
   total_loans?: number;
   successful_returns?: number;
   created_at?: string;
+  membership_status?: 'pending' | 'approved' | 'rejected' | 'suspended' | 'none';
 }
 
 export default function ProfilePage() {
@@ -36,7 +37,7 @@ export default function ProfilePage() {
     room_number: ''
   });
 
-  const { data, refetch } = useQuery({
+  const { data, refetch, isLoading: profileLoading } = useQuery({
     queryKey: ['my-profile'],
     queryFn: async () => {
       const res = await authApi.me();
@@ -89,7 +90,10 @@ export default function ProfilePage() {
   };
 
   const profile = data || authUser;
-  const reliability = Number(data?.reliability_score ?? 5);
+  const membershipStatus = data?.membership_status || authUser?.membership_status;
+  const successfulReturns = Number(data?.successful_returns ?? 0);
+  const reliability = Number(data?.reliability_score ?? 0);
+  const hasReliableHistory = successfulReturns >= 3;
 
   return (
     <div className="p-6 max-w-5xl mx-auto animate-fade-in space-y-6">
@@ -107,7 +111,7 @@ export default function ProfilePage() {
                   {profile?.role?.replace(/_/g, ' ')}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs text-emerald-600 font-medium">
-                  <CheckCircle2 size={13} /> Verified
+                  <CheckCircle2 size={13} /> {membershipStatus === 'approved' ? 'Verified' : 'Membership pending'}
                 </span>
               </div>
               <p className="text-ink-muted text-sm flex items-center gap-1.5 mb-2">
@@ -160,13 +164,26 @@ export default function ProfilePage() {
             <span className="text-xs font-semibold uppercase tracking-wider">Reliability Score</span>
             <Award size={18} className="text-amber-500" />
           </div>
-          <div className="text-3xl font-bold text-ink mb-1">{reliability.toFixed(1)} <span className="text-base font-normal text-ink-muted">/ 5.0</span></div>
-          <div className="w-full bg-surface-alt rounded-full h-1.5 overflow-hidden">
-            <div
-              className="bg-emerald-500 h-full rounded-full transition-all duration-500"
-              style={{ width: `${Math.min(100, (reliability / 5) * 100)}%` }}
-            />
-          </div>
+          {profileLoading ? (
+            <p className="text-xl font-semibold text-ink mb-1">Loading…</p>
+          ) : hasReliableHistory ? (
+            <>
+              <div className="text-3xl font-bold text-ink mb-1">{reliability.toFixed(1)} <span className="text-base font-normal text-ink-muted">/ 5.0</span></div>
+              <div className="w-full bg-surface-alt rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="bg-emerald-500 h-full rounded-full transition-all duration-500"
+                  style={{ width: `${Math.min(100, Math.max(0, (reliability / 5) * 100))}%` }}
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-xl font-semibold text-ink mb-1">
+                {Number(data?.total_loans ?? 0) === 0 ? 'New member' : 'Not yet rated'}
+              </div>
+              <p className="text-xs text-ink-subtle">Ratings appear after 3 successful returns.</p>
+            </>
+          )}
         </div>
 
         <div className="bg-surface-card border border-border rounded-2xl p-5 shadow-sm">

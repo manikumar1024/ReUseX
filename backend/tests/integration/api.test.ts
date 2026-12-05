@@ -16,6 +16,7 @@ function extractCookie(setCookieHeaders: string[] | undefined, name: string): st
 }
 
 describe('ReUseX Backend Integration Suite', () => {
+  const databaseTest = process.env.TEST_DATABASE_URL ? test : test.skip;
   let dbAvailable = false;
   const createdUserIds: string[] = [];
   const createdResourceIds: string[] = [];
@@ -36,10 +37,9 @@ describe('ReUseX Backend Integration Suite', () => {
 
   beforeAll(async () => {
     dbAvailable = await checkDatabaseReadiness();
-    if (!dbAvailable) return;
-
-    const instRes = await query<{ id: string }>('SELECT id FROM institutions WHERE is_active = true ORDER BY created_at ASC LIMIT 1');
-    institutionId = instRes.rows[0]?.id || '';
+    if (process.env.TEST_DATABASE_URL && !dbAvailable) {
+      throw new Error('TEST_DATABASE_URL is configured, but the test database is unavailable.');
+    }
 
     setTestGoogleVerifier(async (credential: string) => {
       if (credential === 'owner-token') {
@@ -62,6 +62,10 @@ describe('ReUseX Backend Integration Suite', () => {
 
     ownerAgent = request.agent(app);
     borrowerAgent = request.agent(app);
+    if (!dbAvailable) return;
+
+    const instRes = await query<{ id: string }>('SELECT id FROM institutions WHERE is_active = true ORDER BY created_at ASC LIMIT 1');
+    institutionId = instRes.rows[0]?.id || '';
   });
 
   afterAll(async () => {
@@ -88,8 +92,7 @@ describe('ReUseX Backend Integration Suite', () => {
     expect(res.body.service).toBe('reusex-api');
   });
 
-  test('GET /api/ready checks database connectivity', async () => {
-    if (!dbAvailable) return;
+  databaseTest('GET /api/ready checks database connectivity', async () => {
     const res = await request(app).get('/api/ready');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ready');
@@ -107,13 +110,11 @@ describe('ReUseX Backend Integration Suite', () => {
   });
 
   test('Invalid Google credential is rejected with 401', async () => {
-    if (!dbAvailable) return;
     const res = await request(app).post('/api/auth/google/token').send({ credential: 'bad-token-123456' });
     expect(res.status).toBe(401);
   });
 
-  test('Google sign-in creates user, sets HttpOnly session + CSRF cookies, and restores session', async () => {
-    if (!dbAvailable) return;
+  databaseTest('Google sign-in creates user, sets HttpOnly session + CSRF cookies, and restores session', async () => {
 
     const loginRes = await ownerAgent.post('/api/auth/google/token').send({ credential: 'owner-token' });
     expect(loginRes.status).toBe(200);
@@ -148,8 +149,7 @@ describe('ReUseX Backend Integration Suite', () => {
     expect(onboardRes.body.user.membership_status).toBe('approved');
   });
 
-  test('Duplicate Google sign-in reuses same user account (no duplicate user)', async () => {
-    if (!dbAvailable) return;
+  databaseTest('Duplicate Google sign-in reuses same user account (no duplicate user)', async () => {
 
     const loginRes = await borrowerAgent.post('/api/auth/google/token').send({ credential: 'borrower-token' });
     expect(loginRes.status).toBe(200);
@@ -168,8 +168,10 @@ describe('ReUseX Backend Integration Suite', () => {
     borrowerCsrf = extractCookie(secondLogin.headers['set-cookie'] as unknown as string[] | undefined, 'reusex_csrf') || borrowerCsrf;
   });
 
-  test('Bootstrap promotes an existing pending Google user and aligns institution membership', async () => {
-    if (!dbAvailable || !institutionId) return;
+  databaseTest('Bootstrap promotes an existing pending Google user and aligns institution membership', async () => {
+    if (!institutionId) {
+      throw new Error('The test database must contain at least one active institution.');
+    }
 
     const targetInstitution = await query<{ id: string }>(
       `INSERT INTO institutions (name, slug, allowed_domains, require_domain_match, is_active)
@@ -231,16 +233,49 @@ describe('ReUseX Backend Integration Suite', () => {
 
     const adminAccess = await agent.get('/api/admin/users');
     expect(adminAccess.status).toBe(200);
+
+    const foreignResource = await query<{ id: string }>(
+      `INSERT INTO resources
+         (title, description, owner_id, institution_id, quantity, available_quantity, condition, mode, status)
+       VALUES ($1, $2, $3, $4, 1, 1, 'good', 'give', 'available')
+       RETURNING id`,
+      ['Cross-campus moderation test', 'Temporary test listing', createdUserIds[0], institutionId]
+    );
+    const foreignResourceId = foreignResource.rows[0].id;
+    createdResourceIds.push(foreignResourceId);
+    const foreignReport = await query<{ id: string }>(
+      `INSERT INTO reports (reporter_id, resource_id, institution_id, reason)
+       VALUES ($1, $2, $3, 'misleading')
+       RETURNING id`,
+      [createdUserIds[1], foreignResourceId, institutionId]
+    );
+    const adminCsrf =
+      extractCookie(relogin.headers['set-cookie'] as unknown as string[] | undefined, 'reusex_csrf') || '';
+    const crossCampusModeration = await agent
+      .patch(`/api/admin/reports/${foreignReport.rows[0].id}`)
+      .set('X-CSRF-Token', adminCsrf)
+      .send({ status: 'resolved', resource_action: 'retire' });
+    expect(crossCampusModeration.status).toBe(404);
+
+    const untouchedReport = await query<{ report_status: string; resource_status: string }>(
+      `SELECT rep.status AS report_status, r.status AS resource_status
+       FROM reports rep
+       JOIN resources r ON r.id = rep.resource_id
+       WHERE rep.id = $1`,
+      [foreignReport.rows[0].id]
+    );
+    expect(untouchedReport.rows[0]).toEqual({
+      report_status: 'open',
+      resource_status: 'available',
+    });
   });
 
-  test('Non-admin user cannot access admin endpoints (403)', async () => {
-    if (!dbAvailable) return;
+  databaseTest('Non-admin user cannot access admin endpoints (403)', async () => {
     const res = await borrowerAgent.get('/api/admin/users');
     expect(res.status).toBe(403);
   });
 
-  test('Resource creation (with apostrophe/SQL characters) & complete borrowing + QR lifecycle', async () => {
-    if (!dbAvailable) return;
+  databaseTest('Resource creation (with apostrophe/SQL characters) & complete borrowing + QR lifecycle', async () => {
 
     // 1. Create resource with apostrophe to verify SQL injection safety
     const createRes = await ownerAgent
@@ -335,8 +370,7 @@ describe('ReUseX Backend Integration Suite', () => {
     expect(unsaveRes.status).toBe(200);
   });
 
-  test('Logout invalidates server session', async () => {
-    if (!dbAvailable) return;
+  databaseTest('Logout invalidates server session', async () => {
     const logoutRes = await borrowerAgent.post('/api/auth/logout').set('X-CSRF-Token', borrowerCsrf);
     expect(logoutRes.status).toBe(200);
 

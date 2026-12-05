@@ -20,7 +20,6 @@ const MyLoansPage = lazy(() => import('./pages/MyLoansPage'));
 const MyResourcesPage = lazy(() => import('./pages/MyResourcesPage'));
 const ImpactPage = lazy(() => import('./pages/ImpactPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
-const KnowledgePage = lazy(() => import('./pages/KnowledgePage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
@@ -64,7 +63,7 @@ function VerifiedMemberRoute({ children }: { children: React.ReactNode }) {
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuthStore();
-  if (!['campus_admin', 'department_admin', 'faculty', 'lab_manager'].includes(user?.role || '')) {
+  if (!['campus_admin', 'department_admin'].includes(user?.role || '')) {
     return <Navigate to="/app" replace />;
   }
   return <>{children}</>;
@@ -138,7 +137,7 @@ export default function App() {
                 <Route path="resources" element={<MyResourcesPage />} />
                 <Route path="impact" element={<ImpactPage />} />
                 <Route path="notifications" element={<NotificationsPage />} />
-                <Route path="knowledge" element={<KnowledgePage />} />
+                <Route path="knowledge" element={<Navigate to="/app/search" replace />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route
                   path="admin"
